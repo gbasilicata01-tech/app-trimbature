@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Timbratura servizio civile</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0b3d91">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icona-192.png">
+<link rel="apple-touch-icon" href="icona-192.png">
+<meta name="apple-mobile-web-app-title" content="Timbratura">
+<style>
+:root{color-scheme:light;
+  --blu:#0b3d91; --blu2:#1658c9; --verde:#1f8a4c; --rosso:#c62f3a; --arancio:#e08a00;
+  --sfondo:#eef2f8; --carta:#ffffff; --testo:#1b2333; --tenue:#6b7588; --bordo:#d9dfeb; --fuori:#cfd6e3;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--fuori:#1a1f2a}}
+:root[data-theme="dark"]{--fuori:#1a1f2a}
+*{box-sizing:border-box;margin:0;padding:0;min-width:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--fuori);color:var(--testo);
+  min-height:100vh;display:flex;justify-content:center;align-items:center;padding:16px}
+.telefono{width:100%;max-width:390px;height:780px;max-height:calc(100vh - 32px);background:var(--sfondo);
+  border-radius:34px;box-shadow:0 20px 50px rgba(0,0,0,.25);overflow:hidden;position:relative;display:flex;flex-direction:column}
+.tricolore{height:6px;background:linear-gradient(90deg,#1f8a4c 0 33.3%,#fff 33.3% 66.6%,#c62f3a 66.6%)}
+.schermata{display:none;flex:1;flex-direction:column;padding:22px 20px;overflow-y:auto}
+.schermata.attiva{display:flex}
+.testa{display:flex;flex-direction:column;align-items:flex-start;gap:8px;margin:10px 0 24px}
+.logo{align-self:flex-start;flex:none;width:76px;height:76px;border-radius:50%;background:var(--carta);border:3px dashed var(--blu2);
+  display:flex;align-items:center;justify-content:center;text-align:center;font-size:11px;font-weight:700;color:var(--blu);line-height:1.2;padding:8px}
+.ciao{font-size:15px;color:var(--tenue)}
+.nome{font-size:22px;font-weight:800;color:var(--blu)}
+.periodo{font-size:14px;font-weight:600;color:var(--tenue);margin-top:-4px;line-height:1.4}
+.sede{font-size:13px;background:#dde6f6;color:var(--blu);padding:3px 12px;border-radius:20px;font-weight:600}
+.btn{display:flex;align-items:center;gap:14px;width:100%;border:none;border-radius:18px;padding:18px 18px;margin-bottom:14px;
+  font-size:17px;font-weight:700;color:#fff;cursor:pointer;text-align:left;box-shadow:0 4px 10px rgba(11,61,145,.15)}
+.btn:active{transform:scale(.98)}
+.btn .ico{font-size:24px;width:30px;text-align:center}
+.btn small{display:block;font-weight:500;font-size:12px;opacity:.85;margin-top:2px}
+.ingresso{background:var(--verde)} .uscita{background:var(--rosso)} .assente{background:var(--arancio)}
+.mie{background:var(--carta);color:var(--blu);border:2px solid var(--blu2);box-shadow:none}
+.titolo{font-size:20px;font-weight:800;color:var(--blu);margin:6px 0 4px}
+.sotto{font-size:14px;color:var(--tenue);margin-bottom:22px}
+.scelta{background:var(--carta);color:var(--testo);border:2px solid var(--bordo);box-shadow:none}
+.scelta .ico{color:var(--blu2)}
+.indietro{background:none;border:none;color:var(--blu2);font-size:15px;font-weight:600;cursor:pointer;align-self:flex-start;margin-bottom:10px;padding:4px 0}
+.pulsanti{margin-top:auto;padding-bottom:48px}
+.pulsanti .btn:last-child{margin-bottom:0}
+.griglia{margin-top:auto;margin-bottom:48px;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.griglia .btn{flex-direction:column;align-items:center;text-align:center;margin:0;padding:18px 10px;font-size:15px;gap:6px}
+.conferma{align-items:center;justify-content:center;text-align:center;gap:14px}
+.spunta{width:90px;height:90px;border-radius:50%;background:var(--verde);color:#fff;font-size:48px;display:flex;align-items:center;justify-content:center}
+.conferma h2{font-size:21px;color:var(--blu)}
+.conferma p.avviso{color:var(--testo);font-weight:800;font-size:16px}
+.conferma p{white-space:pre-line;text-wrap:balance;line-height:1.5;max-width:300px;color:var(--tenue);font-size:15px}
+.annulla{margin-top:10px;background:var(--carta);border:2px solid var(--rosso);color:var(--rosso);border-radius:14px;padding:12px 28px;font-size:16px;font-weight:700;cursor:pointer}
+.barra{width:160px;height:5px;background:var(--bordo);border-radius:4px;overflow:hidden}
+.barra div{height:100%;background:var(--rosso);width:100%}
+.riga{background:var(--carta);border-radius:14px;padding:12px 14px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;border:1px solid var(--bordo)}
+.riga b{font-size:15px} .riga span{font-size:13px;color:var(--tenue)}
+.etichetta{font-size:12px;font-weight:700;padding:3px 10px;border-radius:12px;color:#fff}
+.riga .etichetta{color:#fff;font-size:12px}
+.e-in{background:var(--verde)} .e-out{background:var(--rosso)} .e-ass{background:var(--arancio)}
+.gg{background:var(--carta);border:1px solid var(--bordo);border-radius:14px;padding:12px 14px;margin-top:10px}
+.gg-data{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px;font-weight:800;color:var(--blu);margin-bottom:8px}
+.gg-data em{font-style:normal;font-size:12px;font-weight:700;color:#fff;background:var(--blu2);padding:2px 10px;border-radius:12px}
+.gg-data em.ass{background:var(--arancio)}
+.gg-ore{display:flex;flex-wrap:wrap;gap:6px 28px;font-size:14px;color:var(--tenue)}
+.gg-ore>div{display:flex;align-items:center;gap:6px}.gg-ore .col{flex-direction:column;align-items:flex-start;gap:2px;min-width:90px}
+.gg-ore .col span{display:flex;align-items:center;gap:6px}.gg-ore b{color:var(--testo);font-size:20px;padding-left:16px}
+.pt{width:10px;height:10px;border-radius:50%;display:inline-block}.pt.in{background:var(--verde)}.pt.out{background:var(--rosso)}.pt.as{background:var(--arancio)}
+.giorno{font-size:13px;font-weight:700;color:var(--tenue);margin:14px 0 8px;text-transform:uppercase;letter-spacing:.5px}
+.monte{background:var(--blu);color:#fff;border-radius:16px;padding:14px 16px;margin:6px 0 4px;display:grid;gap:2px}
+.monte span{font-size:13px;opacity:.85}.monte b{font-size:26px}.monte small{font-size:12px;opacity:.8}
+.perm{background:var(--carta);color:var(--blu);border:2px solid var(--blu2)}
+.btn:disabled{opacity:.45;cursor:not-allowed;filter:grayscale(1)}
+.griglia .mo{color:var(--tenue);font-weight:600}
+.nota{position:absolute;bottom:10px;left:0;right:0;text-align:center;font-size:11px;color:var(--tenue)}
+
+[hidden]{display:none!important}
+button,input{font-family:inherit}
+@media (max-width:500px){
+  body{padding:0;background:var(--sfondo)}
+  .telefono{max-width:none;height:100vh;height:100dvh;max-height:none;border-radius:0;box-shadow:none;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+}
+.campo{width:100%;font-size:26px;font-weight:700;letter-spacing:6px;text-align:center;text-transform:uppercase;padding:14px;border:2px solid var(--blu2);border-radius:14px;background:var(--carta);color:var(--testo);margin-bottom:14px}
+.campo::placeholder{color:var(--bordo)}
+.errore{color:var(--rosso);font-weight:700;font-size:15px;line-height:1.4;margin-bottom:14px}
+.piccolo{font-size:13px;line-height:1.5;color:var(--tenue)}
+.riquadro{background:var(--carta);border:1px solid var(--bordo);border-radius:14px;padding:14px;font-size:14px;line-height:1.5;margin-bottom:16px}
+.primario{background:var(--blu);justify-content:center;text-align:center}
+.secondario{margin-top:10px;background:var(--carta);border:2px solid var(--blu2);color:var(--blu);border-radius:14px;padding:12px 28px;font-size:16px;font-weight:700;cursor:pointer}
+.giro{width:64px;height:64px;border-radius:50%;border:6px solid var(--bordo);border-top-color:var(--blu2);animation:gira 1s linear infinite}
+@keyframes gira{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.giro{animation-duration:4s}}
+button:focus-visible,input:focus-visible{outline:3px solid var(--blu2);outline-offset:2px}
+.vuoto{color:var(--tenue);font-size:14px;margin-top:16px}
+</style>
+</head>
+<body>
+<div class="telefono">
+  <div class="tricolore"></div>
+
+  <!-- ATTESA -->
+  <section class="schermata conferma attiva" id="attesa">
+    <div class="giro"></div>
+    <p id="aTesto">Un momento…</p>
+  </section>
+
+  <!-- PRIMO ACCESSO -->
+  <section class="schermata" id="attiva">
+    <div class="logo">LOGO<br>SERVIZIO<br>CIVILE</div>
+    <div class="titolo" style="margin-top:18px">Primo accesso</div>
+    <div class="riquadro" id="installaIos" hidden><b>Prima installa l'app.</b><br>Tocca il pulsante Condividi di Safari, scegli "Aggiungi alla schermata Home" e poi apri l'app dalla nuova icona. Il codice va inserito lì.</div>
+    <form id="fCodice">
+      <div class="sotto">Inserisci il codice personale che ti hanno dato i responsabili. Lo farai una volta sola.</div>
+      <input class="campo" id="codice" aria-label="Codice personale" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="••••••">
+      <div class="errore" id="eCodice" role="alert" hidden></div>
+      <button class="btn primario" id="entraBtn">Entra</button>
+      <p class="piccolo">Il codice resta collegato a questo telefono. Se cambi telefono o disinstalli l'app, chiedi ai responsabili di sbloccarlo.<br><br>A ogni timbratura l'app registra data, ora e indirizzo della rete da cui timbri.</p>
+    </form>
+  </section>
+
+  <!-- PROBLEMA -->
+  <section class="schermata conferma" id="problema">
+    <div class="spunta" style="background:var(--arancio)">!</div>
+    <h2>Non riesco ad aprire</h2>
+    <p id="pTesto"></p>
+    <button class="secondario" onclick="avvia()">Riprova</button>
+  </section>
+
+  <!-- HOME -->
+  <section class="schermata" id="home">
+    <div class="logo">LOGO<br>SERVIZIO<br>CIVILE</div>
+    <div class="testa">
+      <div class="nome" id="hNome"></div>
+      <div class="periodo" id="hPeriodo" hidden>In servizio<br><span id="hDate"></span></div>
+    </div>
+    <div class="pulsanti">
+    <button class="btn ingresso" onclick="vai('ingresso')"><span class="ico">➜</span><span>Timbratura in ingresso</span></button>
+    <button class="btn uscita" onclick="timbra('Uscita')"><span class="ico">➜</span><span>Timbratura in uscita</span></button>
+    <button class="btn assente" onclick="vai('assente')"><span class="ico">✕</span><span>Assente<small>Permessi, malattia, recupero…</small></span></button>
+    <button class="btn mie" onclick="vai('mie')"><span class="ico">☰</span><span>Le mie timbrature</span></button>
+    </div>
+  </section>
+
+  <!-- INGRESSO -->
+  <section class="schermata" id="ingresso">
+    <button class="indietro" onclick="vai('home')">‹ Indietro</button>
+    <div class="titolo">Timbratura in ingresso</div>
+    <div class="sotto">Che tipo di ingresso?</div>
+    <button class="btn scelta" onclick="timbra('Ingresso normale')"><span class="ico">●</span><span>Normale<small>Orario di servizio</small></span></button>
+    <button class="btn scelta" onclick="timbra('Ingresso extra')"><span class="ico">★</span><span>Extra<small>Attività fuori orario</small></span></button>
+  </section>
+
+  <!-- ASSENTE -->
+  <section class="schermata" id="assente">
+    <button class="indietro" onclick="vai('home')">‹ Indietro</button>
+    <div class="titolo">Assente</div>
+    <div class="sotto">Scegli il motivo</div>
+    <div class="griglia">
+      <button class="btn scelta" onclick="timbra('Formazione')"><span class="ico">🎓</span>Formazione</button>
+      <button class="btn scelta" onclick="timbra('FAD')"><span class="ico">💻</span>FAD</button>
+      <button class="btn scelta" id="poBtn" onclick="timbra('Permesso ordinario')"><span class="ico">📅</span>Permesso ordinario<small class="mo" id="poRest"></small></button>
+      <button class="btn scelta" onclick="timbra('Permesso straordinario')"><span class="ico">📌</span>Permesso straordinario</button>
+      <button class="btn scelta" id="maBtn" onclick="timbra('Malattia')"><span class="ico">✚</span>Malattia<small class="mo" id="maRest"></small></button>
+      <button class="btn scelta" id="reBtn" onclick="timbra('Recupero')"><span class="ico">↺</span>Recupero<small class="mo" id="moRec"></small></button>
+    </div>
+  </section>
+
+  <!-- LE MIE TIMBRATURE -->
+  <section class="schermata" id="mie">
+    <button class="indietro" onclick="vai('home')">‹ Indietro</button>
+    <div class="titolo">Le mie timbrature</div>
+    <div class="monte"><span>Monte ore extra</span><b id="moMie"></b><small id="moUs"></small></div>
+    <div class="monte perm"><span>Permessi ordinari</span><b id="poMie"></b><small id="poUs"></small></div>
+    <div class="monte perm"><span>Malattia</span><b id="maMie"></b><small id="maUs"></small></div>
+    <div id="elenco"></div>
+  </section>
+
+  <!-- CONFERMA -->
+  <section class="schermata conferma" id="conferma">
+    <div class="spunta" id="spunta">✓</div>
+    <h2 id="cTitolo">Registrato</h2>
+    <p id="cOra"></p>
+    <p class="avviso" id="cAvv" hidden></p>
+    <div class="barra" id="cBarraBox"><div id="cBarra"></div></div>
+    <button class="annulla" id="annullaBtn" onclick="annulla()">Annulla</button>
+    <button class="secondario" id="riprovaBtn" onclick="riprova()" hidden>Riprova</button>
+    <button class="secondario" id="chiudiBtn" onclick="vai('home')" hidden>Torna all'inizio</button>
+  </section>
+
+  <div class="nota">Versione 0.1 · in prova</div>
+</div>
+
+<script>
+const SERVIZIO='https://script.google.com/macros/s/AKfycbxZeKDXnNXZqMWdQJxONYVeCaRhS2EDHtqxS4eZbDt8WWWLN2Eu4aolE_KEmE8hTrn5QA/exec';
+const GIUST='Si ricorda di condividere il giustificativo con l\'ente ospitante.';
+const RETE='Non riesco a collegarmi. Controlla la connessione e riprova.';
+const $=id=>document.getElementById(id);
+let stato=null,timer=null,ultimoId=null,inSospeso=null,occupato=false;
+
+/* ---------- memoria del telefono ---------- */
+const leggi=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+const scrivi=(k,v)=>{try{localStorage.setItem(k,v);return localStorage.getItem(k)===v}catch(e){return false}};
+function nuovoId(){const b=crypto.getRandomValues(new Uint8Array(20));return Array.from(b,x=>x.toString(16).padStart(2,'0')).join('')}
+function telefono(){let t=leggi('timb-telefono');if(!t){t=nuovoId();if(!scrivi('timb-telefono',t))return null}return t}
+
+/* ---------- collegamento ---------- */
+async function conTempo(url,opz,ms){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);
+  try{return await (await fetch(url,{...opz,signal:c.signal})).json()}finally{clearTimeout(t)}}
+async function ip(){try{return (await conTempo('https://api.ipify.org?format=json',{},3000)).ip||''}catch(e){return ''}}
+async function chiama(azione,dati={}){
+  const corpo=JSON.stringify({azione,telefono:telefono(),...dati});
+  // testo semplice: Apps Script non accetta le richieste con verifica preliminare
+  return conTempo(SERVIZIO,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:corpo},30000);
+}
+
+/* ---------- schermate ---------- */
+window.vai=id=>{clearTimeout(timer);document.querySelectorAll('.schermata').forEach(s=>s.classList.toggle('attiva',s.id===id));$(id).scrollTop=0};
+function attesa(t){$('aTesto').textContent=t;vai('attesa')}
+function mostra(tipo,titolo,riga,avv){ // tipo: ok | no | rete
+  const ok=tipo==='ok';
+  $('cAvv').textContent=avv||'';$('cAvv').hidden=!avv;
+  $('cTitolo').textContent=titolo;$('cOra').textContent=riga||'';
+  $('spunta').textContent=ok?'✓':'!';$('spunta').style.background=ok?'var(--verde)':'var(--arancio)';
+  $('annullaBtn').hidden=!(ok&&ultimoId);$('riprovaBtn').hidden=tipo!=='rete';$('chiudiBtn').hidden=ok;
+  $('cBarraBox').hidden=!ok;vai('conferma');
+  if(!ok)return;
+  const b=$('cBarra');b.style.transition='none';b.style.width='100%';
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{b.style.transition='width 5s linear';b.style.width='0%'}));
+  timer=setTimeout(()=>vai('home'),5000);
+}
+
+/* ---------- dati ---------- */
+const hm=m=>{m=Math.round(m);const h=Math.floor(m/60),r=m%60;return h+' h'+(r?' '+r+' min':'')};
+const corta=d=>d.replace(/\/\d\d(\d\d)$/,'/$1');
+const lunga=(d,conAnno)=>{const [g,m,a]=d.split('/').map(Number);const t=new Date(a,m-1,g).toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'});return conAnno?t[0].toUpperCase()+t.slice(1):t};
+function malRestano(c){const u=c.malattiaUsata,r=c.malattiaRetribuita,t=r+c.malattiaNonRetribuita;
+  return u>=t?'Esauriti':u<r?'Retribuita: restano '+(r-u):'Non retribuita: restano '+(t-u)}
+function aggiorna(s){
+  stato=s;scrivi('timb-stato',JSON.stringify(s));const c=s.contatori;
+  $('hNome').textContent=s.nome;$('hPeriodo').hidden=!(s.inizio&&s.fine);
+  if(s.inizio&&s.fine)$('hDate').textContent=corta(s.inizio)+' – '+corta(s.fine);
+  const perm=c.permessiTotali-c.permessiUsati;
+  $('poBtn').disabled=perm<=0;$('poRest').textContent=perm>0?'Restano: '+perm:'Esauriti';
+  $('maBtn').disabled=c.malattiaUsata>=c.malattiaRetribuita+c.malattiaNonRetribuita;$('maRest').textContent=malRestano(c);
+  $('reBtn').disabled=c.monteMinuti<c.minutiRecupero;$('moRec').textContent='Disponibili: '+hm(c.monteMinuti);
+  $('moMie').textContent=hm(c.monteMinuti);$('moUs').textContent='Ogni recupero scala '+hm(c.minutiRecupero).replace(' h',' ore');
+  $('poMie').textContent=perm>0?'Restano '+perm:'Esauriti';$('poUs').textContent='Usati '+c.permessiUsati+' su '+c.permessiTotali;
+  $('maMie').textContent=malRestano(c);$('maUs').textContent='Usati '+c.malattiaUsata+' giorni · '+c.malattiaRetribuita+' retribuiti + '+c.malattiaNonRetribuita+' non retribuiti';
+  elenco(s.timbrature);
+}
+const el=(t,cl,testo)=>{const e=document.createElement(t);if(cl)e.className=cl;if(testo!=null)e.textContent=testo;return e};
+function elenco(righe){ // le righe arrivano dalla più recente
+  const schede=[];let turno=null,rec=null;
+  [...righe].reverse().forEach(t=>{
+    if(t.voce.startsWith('Ingresso')){turno={data:t.data,tipo:t.voce==='Ingresso extra'?'Extra':'Normale',in:t.ora};schede.push(turno)}
+    else if(t.voce==='Uscita'){if(turno&&turno.data===t.data&&!turno.out)turno.out=t.ora;else schede.push({data:t.data,tipo:'Normale',out:t.ora});turno=null}
+    else if(t.voce==='Recupero inizio'){rec={data:t.data,ass:'Recupero',da:t.ora};schede.push(rec)}
+    else if(t.voce==='Recupero fine'){if(rec)rec.a=t.ora;rec=null}
+    else schede.push({data:t.data,ass:t.voce});
+  });
+  const box=$('elenco');box.replaceChildren();
+  if(!schede.length)box.append(el('p','vuoto','Non hai ancora timbrature.'));
+  schede.reverse().forEach(s=>{
+    const g=el('div','gg'),d=el('div','gg-data');d.append(el('span','',lunga(s.data,true)),el('em',s.ass?'ass':'',s.ass?'Assenza':s.tipo));
+    const o=el('div','gg-ore');
+    if(s.ass){const r=el('div');r.append(el('span','pt as'),s.ass+(s.a?' · '+s.da+' – '+s.a:''));o.append(r)}
+    else [['Entrata',s.in,'in'],['Uscita',s.out,'out']].forEach(([n,h,k])=>{if(!h)return;const c=el('div','col'),r=el('span');r.append(el('span','pt '+k),n);c.append(r,el('b','',h));o.append(c)});
+    g.append(d,o);box.append(g);
+  });
+}
+
+/* ---------- azioni ---------- */
+function esito(voce,r){
+  const c=r.contatori,oggi='Per oggi, '+lunga(r.oggi);
+  if(voce.startsWith('Ingresso'))return[voce+' registrato',r.nome+' · '+r.sede+' · ore '+(r.ora||'')];
+  if(voce==='Uscita'){const e=stato.aperto==='Ingresso extra'?c.monteMinuti-stato.contatori.monteMinuti:null;
+    return['Uscita registrata','Ore '+(r.ora||'')+(e===null?'':'\n+'+hm(e)+' al monte ore extra')]}
+  if(voce==='Permesso ordinario')return['Permesso ordinario registrato',oggi+'\nRestano '+(c.permessiTotali-c.permessiUsati)+' su '+c.permessiTotali];
+  if(voce==='Malattia'){const re=c.malattiaUsata<=c.malattiaRetribuita,n=(re?0:c.malattiaNonRetribuita)+c.malattiaRetribuita-c.malattiaUsata;
+    return['Malattia '+(re?'retribuita':'non retribuita')+' registrata',oggi+'\nRestano '+n+' giorni '+(re?'retribuiti':'non retribuiti'),GIUST]}
+  if(voce==='Recupero')return['Recupero registrato','Scalate '+hm(c.minutiRecupero).replace(' h',' ore')+'\nRestano '+hm(c.monteMinuti)];
+  if(voce==='Permesso straordinario')return['Permesso straordinario segnato',oggi,GIUST];
+  return[voce+' segnata',oggi+'\nSvolta con l\'ente capofila'];
+}
+window.timbra=voce=>invia({voce,id:nuovoId()});
+window.riprova=()=>inSospeso&&invia(inSospeso); // stesso id: il foglio non scrive due volte
+async function invia(t){
+  if(occupato)return;occupato=true;inSospeso=t;attesa('Registro…');
+  try{
+    const r=await chiama('timbra',{...t,ip:await ip()});
+    if(r.attivare)return primoAccesso(r.messaggio);
+    if(!r.ok){ultimoId=null;return mostra('no','Non registrato',r.messaggio)}
+    const e=esito(t.voce,r);ultimoId=t.id;aggiorna(r);mostra('ok',...e);
+  }catch(e){ultimoId=null;mostra('rete','Non so se è arrivata',RETE+' Se era già arrivata, non verrà scritta due volte.')}
+  finally{occupato=false}
+}
+window.annulla=async()=>{
+  if(occupato||!ultimoId)return;occupato=true;const id=ultimoId;ultimoId=null;attesa('Annullo…');
+  try{const r=await chiama('annulla',{id});
+    if(!r.ok)return mostra('no','Non annullata',r.messaggio);
+    aggiorna(r);mostra('ok','Annullata','La timbratura è stata tolta.')}
+  catch(e){mostra('no','Non so se è annullata','Controlla in "Le mie timbrature" quando torna la connessione.')}
+  finally{occupato=false}
+};
+
+function primoAccesso(){
+  const ios=/iPhone|iPad|iPod/.test(navigator.userAgent),installata=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
+  $('installaIos').hidden=!(ios&&!installata);$('fCodice').hidden=ios&&!installata;vai('attiva');
+}
+$('fCodice').addEventListener('submit',async ev=>{
+  ev.preventDefault();if(occupato)return;
+  const err=t=>{$('eCodice').textContent=t;$('eCodice').hidden=!t};err('');
+  const codice=$('codice').value.trim();if(!codice)return err('Scrivi il tuo codice.');
+  if(!telefono())return err('Questo browser non conserva i dati. Apri l\'app in una finestra normale, non in incognito.');
+  occupato=true;$('entraBtn').disabled=true;$('entraBtn').textContent='Controllo…';
+  try{const r=await chiama('attiva',{codice,ip:await ip()});
+    if(!r.ok)err(r.messaggio);else{try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}aggiorna(r);vai('home')}}
+  catch(e){err(RETE)}
+  finally{occupato=false;$('entraBtn').disabled=false;$('entraBtn').textContent='Entra'}
+});
+
+window.avvia=async()=>{
+  let vecchio=null;try{vecchio=JSON.parse(leggi('timb-stato'))}catch(e){}
+  if(!leggi('timb-telefono'))return primoAccesso();
+  if(vecchio){aggiorna(vecchio);vai('home')}else attesa('Un momento…');
+  try{const r=await chiama('stato');if(occupato)return;
+    if(r.ok){aggiorna(r);if(!vecchio)vai('home')}
+    else if(r.attivare){try{localStorage.removeItem('timb-stato')}catch(e){}primoAccesso()}
+    else{$('pTesto').textContent=r.messaggio;vai('problema')}
+  }catch(e){if(!vecchio){$('pTesto').textContent=RETE;vai('problema')}}
+};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!occupato&&$('home').classList.contains('attiva'))avvia()});
+if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js');
+avvia();
+</script>
+</body>
+</html>
