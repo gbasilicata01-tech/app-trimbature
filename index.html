@@ -134,7 +134,8 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--blu2);outline-o
     <div class="logo">LOGO<br>SERVIZIO<br>CIVILE</div>
     <div class="testa">
       <div class="nome" id="hNome"></div>
-      <div class="periodo" id="hPeriodo" hidden>In servizio<br><span id="hDate"></span></div>
+      <div class="periodo" id="hCodice" hidden></div>
+      <div class="periodo" id="hPeriodo" hidden></div>
     </div>
     <div class="pulsanti">
     <button class="btn ingresso" onclick="vai('ingresso')"><span class="ico">➜</span><span>Timbratura in ingresso</span></button>
@@ -149,7 +150,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--blu2);outline-o
     <button class="indietro" onclick="vai('home')">‹ Indietro</button>
     <div class="titolo">Timbratura in ingresso</div>
     <div class="sotto">Che tipo di ingresso?</div>
-    <button class="btn scelta" onclick="timbra('Ingresso normale')"><span class="ico">●</span><span>Normale<small>Orario di servizio</small></span></button>
+    <button class="btn scelta" id="noBtn" onclick="timbra('Ingresso normale')"><span class="ico">●</span><span>Normale<small id="noTesto">Orario di servizio</small></span></button>
     <button class="btn scelta" onclick="timbra('Ingresso extra')"><span class="ico">★</span><span>Extra<small>Attività fuori orario</small></span></button>
   </section>
 
@@ -190,7 +191,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--blu2);outline-o
     <button class="secondario" id="chiudiBtn" onclick="vai('home')" hidden>Torna all'inizio</button>
   </section>
 
-  <div class="nota">Versione 0.1 · in prova</div>
+  <div class="nota">Versione 0.2 · in prova</div>
 </div>
 
 <script>
@@ -217,7 +218,14 @@ async function chiama(azione,dati={}){
 }
 
 /* ---------- schermate ---------- */
-window.vai=id=>{clearTimeout(timer);document.querySelectorAll('.schermata').forEach(s=>s.classList.toggle('attiva',s.id===id));$(id).scrollTop=0};
+// Tasto indietro del telefono: ogni pagina oltre la iniziale occupa un passo nella cronologia.
+const PAGINE=['ingresso','assente','mie','conferma'];
+const dentro=()=>!!(history.state&&history.state.pagina);
+window.addEventListener('popstate',()=>{if(!occupato&&PAGINE.some(p=>$(p).classList.contains('attiva')))vai('home')});
+window.vai=id=>{
+  if(PAGINE.includes(id)&&!dentro())history.pushState({pagina:true},'');
+  else if(id==='home'&&dentro())history.back();
+  clearTimeout(timer);document.querySelectorAll('.schermata').forEach(s=>s.classList.toggle('attiva',s.id===id));$(id).scrollTop=0};
 function attesa(t){$('aTesto').textContent=t;vai('attesa')}
 function mostra(tipo,titolo,riga,avv){ // tipo: ok | no | rete
   const ok=tipo==='ok';
@@ -240,8 +248,13 @@ function malRestano(c){const u=c.malattiaUsata,r=c.malattiaRetribuita,t=r+c.mala
   return u>=t?'Esauriti':u<r?'Retribuita: restano '+(r-u):'Non retribuita: restano '+(t-u)}
 function aggiorna(s){
   stato=s;scrivi('timb-stato',JSON.stringify(s));const c=s.contatori;
-  $('hNome').textContent=s.nome;$('hPeriodo').hidden=!(s.inizio&&s.fine);
-  if(s.inizio&&s.fine)$('hDate').textContent=corta(s.inizio)+' – '+corta(s.fine);
+  $('hNome').textContent=s.nome;
+  $('hCodice').hidden=!s.codiceVolontario;$('hCodice').textContent='Codice volontario: '+(s.codiceVolontario||'');
+  $('hPeriodo').hidden=!(s.inizio&&s.fine);
+  if(s.inizio&&s.fine)$('hPeriodo').textContent='In servizio: '+corta(s.inizio)+' – '+corta(s.fine);
+  // Il blocco vale solo se i dati sono di oggi: quelli salvati possono essere della settimana scorsa.
+  const w=s.settimana,pieno=!!(w&&w.normaleBloccato&&s.oggi===new Date().toLocaleDateString('it-IT',{day:'2-digit',month:'2-digit',year:'numeric'}));
+  $('noBtn').disabled=pieno;$('noTesto').textContent=pieno?'Hai già '+w.massimo+' giorni in questa settimana':'Orario di servizio';
   const perm=c.permessiTotali-c.permessiUsati;
   $('poBtn').disabled=perm<=0;$('poRest').textContent=perm>0?'Restano: '+perm:'Esauriti';
   $('maBtn').disabled=c.malattiaUsata>=c.malattiaRetribuita+c.malattiaNonRetribuita;$('maRest').textContent=malRestano(c);
@@ -275,7 +288,7 @@ function elenco(righe){ // le righe arrivano dalla più recente
 /* ---------- azioni ---------- */
 function esito(voce,r){
   const c=r.contatori,oggi='Per oggi, '+lunga(r.oggi);
-  if(voce.startsWith('Ingresso'))return[voce+' registrato',r.nome+' · '+r.sede+' · ore '+(r.ora||'')];
+  if(voce.startsWith('Ingresso'))return[voce+' registrato',r.nome+' · ore '+(r.ora||'')];
   if(voce==='Uscita'){const e=stato.aperto==='Ingresso extra'?c.monteMinuti-stato.contatori.monteMinuti:null;
     return['Uscita registrata','Ore '+(r.ora||'')+(e===null?'':'\n+'+hm(e)+' al monte ore extra')]}
   if(voce==='Permesso ordinario')return['Permesso ordinario registrato',oggi+'\nRestano '+(c.permessiTotali-c.permessiUsati)+' su '+c.permessiTotali];
