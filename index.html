@@ -77,10 +77,13 @@ body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background
 .nota{position:absolute;bottom:10px;left:0;right:0;text-align:center;font-size:11px;color:var(--tenue)}
 
 [hidden]{display:none!important}
+html,body{overscroll-behavior:none}.schermata{overscroll-behavior:contain}
 button,input{font-family:inherit}
 @media (max-width:500px){
-  body{padding:0;background:var(--sfondo)}
-  .telefono{max-width:none;height:100vh;height:100dvh;max-height:none;border-radius:0;box-shadow:none;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+  /* pagina ancorata ai bordi dello schermo: non si allunga e non scorre dopo un aggiornamento */
+  html,body{height:100%;overflow:hidden}
+  body{padding:0;min-height:0;background:var(--sfondo)}
+  .telefono{position:fixed;inset:0;max-width:none;height:auto;max-height:none;border-radius:0;box-shadow:none;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 }
 .campo{width:100%;font-size:26px;font-weight:700;letter-spacing:6px;text-align:center;text-transform:uppercase;padding:14px;border:2px solid var(--blu2);border-radius:14px;background:var(--carta);color:var(--testo);margin-bottom:14px}
 .campo::placeholder{color:var(--bordo)}
@@ -133,7 +136,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--blu2);outline-o
       <input class="campo" id="codice" aria-label="Codice personale" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="••••••">
       <div class="errore" id="eCodice" role="alert" hidden></div>
       <button class="btn primario" id="entraBtn">Entra</button>
-      <p class="piccolo">Il codice resta collegato a questo telefono. Se cambi telefono o disinstalli l'app, chiedi ai responsabili di sbloccarlo.<br><br>A ogni timbratura l'app registra data, ora e indirizzo della rete da cui timbri.</p>
+      <p class="piccolo">Il codice resta collegato a questo telefono. Se cambi telefono o disinstalli l'app, chiedi ai responsabili di sbloccarlo.<br><br>A ogni timbratura l'app registra data, ora e indirizzo della rete da cui timbri. A ogni ingresso e uscita controlla anche la posizione, solo in quel momento: i responsabili vedono la distanza dalla sede, non dove ti trovi.</p>
     </form>
   </section>
 
@@ -207,7 +210,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--blu2);outline-o
     <button class="secondario" id="chiudiBtn" onclick="vai('home')" hidden>Torna all'inizio</button>
   </section>
 
-  <div class="nota">Versione 0.3 · in prova</div>
+  <div class="nota">Versione 0.4 · in prova</div>
 </div>
 
 <script>
@@ -233,16 +236,30 @@ async function chiama(azione,dati={}){
   return conTempo(SERVIZIO,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:corpo},30000);
 }
 
+/* ---------- posizione ---------- */
+const trova=opz=>new Promise((ok,no)=>navigator.geolocation.getCurrentPosition(ok,no,opz));
+// Restituisce la posizione, null se il telefono non la trova, oppure 'negata' se manca il permesso.
+async function posizione(){
+  if(!navigator.geolocation)return null;
+  const dati=p=>({lat:p.coords.latitude,lon:p.coords.longitude,precisione:Math.round(p.coords.accuracy)});
+  try{return dati(await trova({enableHighAccuracy:true,timeout:10000,maximumAge:15000}))}
+  catch(e){if(e.code===1)return 'negata'}
+  // dentro un edificio il GPS può non prendere: si prova con wifi e antenne
+  try{return dati(await trova({enableHighAccuracy:false,timeout:8000,maximumAge:120000}))}
+  catch(e){return e.code===1?'negata':null}
+}
+
 /* ---------- schermate ---------- */
 // Tasto indietro del telefono: ogni pagina oltre la iniziale occupa un passo nella cronologia.
 const PAGINE=['ingresso','assente','mie','conferma'];
 const dentro=()=>!!(history.state&&history.state.pagina);
-window.addEventListener('popstate',()=>{if(!occupato&&PAGINE.some(p=>$(p).classList.contains('attiva')))vai('home')});
+window.addEventListener('popstate',()=>{if(PAGINE.some(p=>$(p).classList.contains('attiva'))||(occupato&&$('attesa').classList.contains('attiva')))vai('home')});
 window.vai=id=>{
   if(PAGINE.includes(id)&&!dentro())history.pushState({pagina:true},'');
   else if(id==='home'&&dentro())history.back();
   clearTimeout(timer);document.querySelector('.telefono').dataset.pagina=id;document.querySelectorAll('.schermata').forEach(s=>s.classList.toggle('attiva',s.id===id));$(id).scrollTop=0};
-function attesa(t){$('aTesto').textContent=t;vai('attesa')}
+// Durante una registrazione il tasto indietro torna alla pagina iniziale; la risposta compare appena arriva.
+function attesa(t){$('aTesto').textContent=t;if(occupato&&!dentro())history.pushState({pagina:true},'');vai('attesa')}
 function mostra(tipo,titolo,riga,avv){ // tipo: ok | no | rete
   const ok=tipo==='ok';
   $('cAvv').textContent=avv||'';$('cAvv').hidden=!avv;
@@ -317,12 +334,17 @@ function esito(voce,r){
 window.timbra=voce=>invia({voce,id:nuovoId()});
 window.riprova=()=>inSospeso&&invia(inSospeso); // stesso id: il foglio non scrive due volte
 async function invia(t){
-  if(occupato)return;occupato=true;inSospeso=t;attesa('Registro…');
+  if(occupato)return;occupato=true;inSospeso=t;
+  const passaggio=t.voce==='Uscita'||t.voce.startsWith('Ingresso');
+  attesa(passaggio?'Controllo la posizione…':'Registro…');
   try{
-    const r=await chiama('timbra',{...t,ip:await ip()});
+    const [rete,pos]=await Promise.all([ip(),passaggio?posizione():undefined]);
+    if(pos==='negata'){ultimoId=null;return mostra('rete','Serve la posizione','Non ho registrato niente. Consenti la posizione a questa app nelle impostazioni del telefono, poi premi Riprova.')}
+    $('aTesto').textContent='Registro…';
+    const r=await chiama('timbra',{...t,ip:rete,posizione:pos});
     if(r.attivare)return primoAccesso(r.messaggio);
     if(!r.ok){ultimoId=null;return mostra('no','Non registrato',r.messaggio)}
-    const e=esito(t.voce,r);ultimoId=t.id;aggiorna(r);mostra('ok',...e);
+    const e=esito(t.voce,r);if(r.posizione)e[2]='Posizione: '+r.posizione[0].toLowerCase()+r.posizione.slice(1);ultimoId=t.id;aggiorna(r);mostra('ok',...e);
   }catch(e){ultimoId=null;mostra('rete','Non so se è arrivata',RETE+' Se era già arrivata, non verrà scritta due volte.')}
   finally{occupato=false}
 }
