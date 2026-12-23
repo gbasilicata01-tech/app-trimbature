@@ -157,7 +157,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--blu2);outline-o
       <div class="periodo" id="hPeriodo" hidden></div>
     </div>
     <div class="pulsanti">
-    <button class="btn ingresso" onclick="vai('ingresso')"><span class="ico">➜</span><span>Timbratura in ingresso</span></button>
+    <button class="btn ingresso" id="inBtn" onclick="vai('ingresso')"><span class="ico">➜</span><span>Timbratura in ingresso<small id="inTesto" hidden>Prima timbra l'uscita</small></span></button>
     <button class="btn uscita" onclick="timbra('Uscita')"><span class="ico">➜</span><span>Timbratura in uscita</span></button>
     <button class="btn assente" onclick="vai('assente')"><span class="ico">✕</span><span>Assente<small>Permessi, malattia, recupero…</small></span></button>
     <button class="btn mie" onclick="vai('mie')"><span class="ico">☰</span><span>Le mie timbrature</span></button>
@@ -210,7 +210,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--blu2);outline-o
     <button class="secondario" id="chiudiBtn" onclick="vai('home')" hidden>Torna all'inizio</button>
   </section>
 
-  <div class="nota">Versione 0.4 · in prova</div>
+  <div class="nota">Versione 0.5 · in prova</div>
 </div>
 
 <script>
@@ -286,8 +286,10 @@ function aggiorna(s){
   $('hPeriodo').hidden=!(s.inizio&&s.fine);
   if(s.inizio&&s.fine)$('hPeriodo').textContent='In servizio: '+corta(s.inizio)+' – '+corta(s.fine);
   // Il blocco vale solo se i dati sono di oggi: quelli salvati possono essere della settimana scorsa.
-  const w=s.settimana,pieno=!!(w&&w.normaleBloccato&&s.oggi===new Date().toLocaleDateString('it-IT',{day:'2-digit',month:'2-digit',year:'numeric'}));
-  $('noBtn').disabled=pieno;$('noTesto').textContent=pieno?'Hai già '+w.massimo+' giorni in questa settimana':'Orario di servizio';
+  const diOggi=s.oggi===new Date().toLocaleDateString('it-IT',{day:'2-digit',month:'2-digit',year:'numeric'});
+  const w=s.settimana,pieno=!!(diOggi&&w&&w.normaleBloccato),fatto=!!(diOggi&&s.normaleOggi),aperto=!!(diOggi&&s.aperto);
+  $('inBtn').disabled=aperto;$('inTesto').hidden=!aperto;
+  $('noBtn').disabled=pieno||fatto;$('noTesto').textContent=fatto?'Per oggi l\'hai già fatto':pieno?'Hai già '+w.massimo+' giorni in questa settimana':'Orario di servizio';
   const perm=c.permessiTotali-c.permessiUsati;
   $('poBtn').disabled=perm<=0;$('poRest').textContent=perm>0?'Restano: '+perm:'Esauriti';
   $('maBtn').disabled=c.malattiaUsata>=c.malattiaRetribuita+c.malattiaNonRetribuita;$('maRest').textContent=malRestano(c);
@@ -343,8 +345,8 @@ async function invia(t){
     $('aTesto').textContent='Registro…';
     const r=await chiama('timbra',{...t,ip:rete,posizione:pos});
     if(r.attivare)return primoAccesso(r.messaggio);
-    if(!r.ok){ultimoId=null;return mostra('no','Non registrato',r.messaggio)}
-    const e=esito(t.voce,r);if(r.posizione)e[2]='Posizione: '+r.posizione[0].toLowerCase()+r.posizione.slice(1);ultimoId=t.id;aggiorna(r);mostra('ok',...e);
+    if(!r.ok){ultimoId=null;chiama('stato').then(s=>{if(s.ok&&!occupato)aggiorna(s)}).catch(()=>{});return mostra('no','Non registrato',r.messaggio)}
+    const e=esito(t.voce,r);ultimoId=t.id;aggiorna(r);mostra('ok',...e);
   }catch(e){ultimoId=null;mostra('rete','Non so se è arrivata',RETE+' Se era già arrivata, non verrà scritta due volte.')}
   finally{occupato=false}
 }

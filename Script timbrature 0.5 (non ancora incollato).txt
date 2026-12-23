@@ -1,0 +1,434 @@
+/**
+ * Timbrature Servizio Civile - script collegato al foglio Google. Versione 0.5
+ * Riceve i tocchi dall'app, controlla codice e telefono, scrive le righe nel foglio.
+ *
+ * Schede usate: Ragazzi, Timbrature, Contatori (limiti in alto), Segnalazioni, Sedi.
+ *
+ * Novità della 0.5: con un ingresso aperto si può fare solo l'uscita; un solo ingresso
+ * normale al giorno, dopo si timbra extra. La distanza dalla sede non arriva più al ragazzo.
+ *
+ * Novità della 0.4: controllo della posizione su ingressi e uscite. Le coordinate del
+ * telefono servono solo al calcolo: nel foglio resta il risultato con la distanza.
+ *
+ * Novità della 0.2: una sola scelta al giorno (servizio o assenza),
+ * massimo 5 giorni a settimana con ingresso normale, codice volontario.
+ */
+
+const FUSO = 'Europe/Rome';
+const ASSENZE = ['Formazione', 'FAD', 'Permesso ordinario', 'Permesso straordinario', 'Malattia', 'Recupero'];
+const INGRESSI = ['Ingresso normale', 'Ingresso extra'];
+const SECONDI_ANNULLA = 30; // l'app mostra Annulla per 5 secondi, il resto copre una rete lenta
+const GIORNI_SETTIMANA = 5; // dal lunedì alla domenica, assenze comprese
+
+/* ---------- Menu nel foglio ---------- */
+
+function onOpen() {
+  SpreadsheetApp.getUi().createMenu('Timbrature')
+    .addItem('Genera i codici mancanti', 'generaCodici')
+    .addItem('Sblocca il telefono del ragazzo selezionato', 'sbloccaTelefono')
+    .addToUi();
+}
+
+/** Da eseguire una volta dall'editor: fa comparire la richiesta di autorizzazione. */
+function autorizza() {
+  scheda_('Ragazzi').getLastRow();
+  MailApp.getRemainingDailyQuota();
+  console.log('Autorizzazione completata.');
+}
+
+function generaCodici() {
+  const ragazzi = leggiRagazzi_();
+  const usati = ragazzi.map(r => r.codice);
+  const foglio = scheda_('Ragazzi');
+  let nuovi = 0;
+  ragazzi.filter(r => !r.codice).forEach(r => {
+    let c;
+    do { c = nuovoCodice_(); } while (usati.includes(c));
+    usati.push(c);
+    foglio.getRange(r.riga, 6).setValue(c);
+    nuovi++;
+  });
+  SpreadsheetApp.getUi().alert('Codici creati: ' + nuovi);
+}
+
+function sbloccaTelefono() {
+  const ui = SpreadsheetApp.getUi();
+  const attiva = SpreadsheetApp.getActiveSheet();
+  const riga = attiva.getActiveRange().getRow();
+  const r = attiva.getName() === 'Ragazzi' && leggiRagazzi_().find(x => x.riga === riga);
+  if (!r) { ui.alert('Vai nella scheda Ragazzi e seleziona la riga del ragazzo.'); return; }
+  const ok = ui.alert('Sbloccare il telefono di ' + r.nome + '?',
+    'Potrà inserire di nuovo il suo codice, anche su un altro telefono.', ui.ButtonSet.YES_NO);
+  if (ok !== ui.Button.YES) return;
+  scheda_('Ragazzi').getRange(riga, 7, 1, 2).clearContent();
+}
+
+/* ---------- Ingresso delle richieste ---------- */
+
+function doGet() {
+  return risposta_({ ok: true, versione: '0.5', messaggio: 'Il servizio timbrature è attivo. Versione 0.5' });
+}
+
+function doPost(e) {
+  const blocco = LockService.getScriptLock();
+  try {
+    blocco.waitLock(20000); // due ragazzi che timbrano insieme: uno alla volta
+    const dati = JSON.parse(e.postData.contents);
+    const telefono = String(dati.telefono || '');
+    if (!/^[A-Za-z0-9-]{20,64}$/.test(telefono)) throw avviso_('Telefono non riconosciuto.');
+    const contesto = { impronta: impronta_(telefono), ip: pulisciIp_(dati.ip), adesso: adesso_() };
+
+    if (dati.azione === 'attiva') return risposta_(attiva_(dati, contesto));
+
+    const r = leggiRagazzi_().find(x => x.telefono === contesto.impronta);
+    if (!r) return risposta_({ ok: false, attivare: true, messaggio: 'Inserisci il tuo codice personale.' });
+    if (!r.attivo) throw avviso_('Il tuo profilo non è attivo. Rivolgiti ai responsabili.');
+
+    if (dati.azione === 'stato') return risposta_(Object.assign({ ok: true }, stato_(r, contesto)));
+    if (dati.azione === 'timbra') return risposta_(timbra_(r, dati, contesto));
+    if (dati.azione === 'annulla') return risposta_(annulla_(r, dati, contesto));
+    throw avviso_('Richiesta non valida.');
+  } catch (err) {
+    if (!err.perUtente) console.error(err);
+    return risposta_({ ok: false, messaggio: err.perUtente ? err.message : 'Qualcosa non ha funzionato. Riprova tra poco.' });
+  } finally {
+    blocco.releaseLock();
+  }
+}
+
+/* ---------- Attivazione: un codice, un telefono ---------- */
+
+function attiva_(dati, c) {
+  const codice = String(dati.codice || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  const ragazzi = leggiRagazzi_();
+  const r = codice && ragazzi.find(x => x.codice === codice);
+  if (!r) throw avviso_('Codice non valido. Controlla e riprova.');
+  if (!r.attivo) throw avviso_('Il tuo profilo non è attivo. Rivolgiti ai responsabili.');
+
+  const proprietario = ragazzi.find(x => x.telefono === c.impronta);
+  if (proprietario && proprietario.riga !== r.riga) {
+    segnala_(r, 'Codice provato sul telefono di ' + proprietario.nome, c);
+    throw avviso_('Questo telefono è già collegato a un altro volontario. I responsabili sono stati avvisati.');
+  }
+  if (r.telefono && r.telefono !== c.impronta) {
+    segnala_(r, 'Codice provato su un altro telefono', c);
+    throw avviso_('Questo codice è già collegato a un altro telefono. I responsabili sono stati avvisati.');
+  }
+  if (!r.telefono) {
+    scheda_('Ragazzi').getRange(r.riga, 7, 1, 2).setValues([[c.impronta, c.adesso.serie]]);
+  }
+  return Object.assign({ ok: true }, stato_(r, c));
+}
+
+function segnala_(r, motivo, c) {
+  const cache = CacheService.getScriptCache();
+  const chiave = 'segn_' + impronta_(r.nome + motivo).slice(0, 40);
+  if (cache.get(chiave)) return; // stesso tentativo ripetuto: una segnalazione ogni 10 minuti
+  cache.put(chiave, '1', 600);
+  aggiungiRighe_('Segnalazioni', [[c.adesso.serie, c.adesso.ora, r.nome, r.sede, motivo, c.ip]]);
+  const email = String(limiti_().email || '').trim();
+  if (!email) return;
+  try {
+    MailApp.sendEmail(email, 'Timbrature servizio civile: segnalazione su ' + r.nome,
+      motivo + '.\n\nVolontario: ' + r.nome + ' (' + r.sede + ')\nGiorno: ' + c.adesso.data + ', ore ' + c.adesso.oraTesto);
+  } catch (err) { console.error(err); } // la riga nel foglio resta comunque
+}
+
+/* ---------- Timbrature ---------- */
+
+function timbra_(r, dati, c) {
+  const voce = String(dati.voce || '');
+  const id = String(dati.id || '');
+  if (!/^[A-Za-z0-9-]{8,64}$/.test(id)) throw avviso_('Richiesta non valida.');
+  const tutte = leggiTimbrature_();
+  const mie = tutte.filter(t => t.nome === r.nome);
+  // Stesso tocco arrivato due volte per la rete lenta: non si scrive di nuovo.
+  if (mie.some(t => t.id === id)) return Object.assign({ ok: true }, stato_(r, c));
+
+  const oggi = mie.filter(t => t.data === c.adesso.data);
+  const conti = conta_(mie);
+  const lim = limiti_();
+  const riga = (v, ora) => [r.nome, r.sede, v, c.adesso.serie, ora, c.ip, id];
+  let righe;
+
+  // O servizio o assenza, mai insieme. Una sola assenza al giorno.
+  const assenza = assenzaDi_(oggi);
+  if ((INGRESSI.includes(voce) || ASSENZE.includes(voce)) && assenza) {
+    throw avviso_('Oggi risulti già assente: ' + assenza + '. Se è un errore, rivolgiti ai responsabili.');
+  }
+  if (ASSENZE.includes(voce) && oggi.some(t => INGRESSI.includes(t.voce))) {
+    throw avviso_('Oggi hai già timbrato un ingresso, non puoi segnarti assente. Se è un errore, rivolgiti ai responsabili.');
+  }
+  // Dopo un ingresso si può fare solo l'uscita.
+  if (INGRESSI.includes(voce) && aperto_(oggi)) {
+    throw avviso_('Hai già un ingresso aperto. Prima timbra l\'uscita.');
+  }
+  // Un solo ingresso normale al giorno: dopo l'uscita si timbra extra.
+  if (voce === 'Ingresso normale' && oggi.some(t => t.voce === 'Ingresso normale')) {
+    throw avviso_('Oggi hai già fatto il servizio normale. Puoi timbrare solo Extra.');
+  }
+  // Dal sesto giorno della settimana si timbra solo extra.
+  if (voce === 'Ingresso normale' && settimana_(mie, c).normaleBloccato) {
+    throw avviso_('Hai già ' + GIORNI_SETTIMANA + ' giorni in questa settimana. Oggi puoi timbrare solo Extra.');
+  }
+
+  if (INGRESSI.includes(voce)) {
+    righe = [riga(voce, c.adesso.ora)];
+  } else if (voce === 'Uscita') {
+    if (!aperto_(oggi)) throw avviso_('Nessun ingresso aperto oggi. Prima timbra l\'ingresso.');
+    righe = [riga(voce, c.adesso.ora)];
+  } else if (ASSENZE.includes(voce)) {
+    if (voce === 'Permesso ordinario' && conti.permessi >= lim.permessi) throw avviso_('Hai già usato tutti i permessi ordinari.');
+    if (voce === 'Malattia' && conti.malattia >= lim.malattiaRetribuita + lim.malattiaNonRetribuita) throw avviso_('Hai già usato tutti i giorni di malattia.');
+    if (voce === 'Recupero') {
+      const minuti = lim.oreRecupero * 60;
+      if (conti.minutiExtra - conti.recuperi * minuti < minuti) throw avviso_('Nel monte ore extra non hai abbastanza ore per un recupero.');
+      righe = [riga('Recupero inizio', lim.inizioRecupero / 1440), riga('Recupero fine', (lim.inizioRecupero + minuti) / 1440)];
+    } else {
+      righe = [riga(voce, c.adesso.ora)];
+    }
+  } else {
+    throw avviso_('Voce non valida.');
+  }
+
+  // Le assenze non si controllano: chi è malato o in permesso non è in sede.
+  const passaggio = voce === 'Uscita' || INGRESSI.includes(voce);
+  const pos = passaggio ? posizione_(r.sede, dati.posizione) : null;
+  if (pos) righe.forEach(x => x.push(pos.testo));
+
+  aggiungiRighe_('Timbrature', righe);
+  // Gli extra possono essere eventi fuori sede: la distanza resta nella riga, senza segnalazione.
+  const extra = voce === 'Ingresso extra' || (voce === 'Uscita' && aperto_(oggi) === 'Ingresso extra');
+  if (pos && pos.lontano && !extra) {
+    try { segnala_(r, voce + ' lontano dalla sede: ' + distanzaTesto_(pos.metri), c); } catch (err) { console.error(err); }
+  }
+  CacheService.getScriptCache().put('ann_' + id, r.nome, SECONDI_ANNULLA);
+  SpreadsheetApp.flush();
+  return Object.assign({ ok: true, ora: c.adesso.oraTesto }, stato_(r, c));
+}
+
+function annulla_(r, dati, c) {
+  const id = String(dati.id || '');
+  const cache = CacheService.getScriptCache();
+  if (!id || cache.get('ann_' + id) !== r.nome) throw avviso_('Non si può più annullare. Rivolgiti ai responsabili.');
+  const foglio = scheda_('Timbrature');
+  leggiTimbrature_().filter(t => t.id === id && t.nome === r.nome)
+    .map(t => t.riga).sort((a, b) => b - a).forEach(n => foglio.deleteRow(n));
+  cache.remove('ann_' + id);
+  SpreadsheetApp.flush();
+  return Object.assign({ ok: true }, stato_(r, c));
+}
+
+/** Tutto quello che l'app mostra: profilo, ingresso aperto, contatori, ultime timbrature. */
+function stato_(r, c) {
+  const mie = leggiTimbrature_().filter(t => t.nome === r.nome);
+  const oggi = mie.filter(t => t.data === c.adesso.data);
+  const conti = conta_(mie);
+  const lim = limiti_();
+  return {
+    nome: r.nome, sede: r.sede, codiceVolontario: r.codiceVolontario, inizio: r.inizio, fine: r.fine, oggi: c.adesso.data,
+    aperto: aperto_(oggi),
+    assenzaOggi: assenzaDi_(oggi),
+    normaleOggi: oggi.some(t => t.voce === 'Ingresso normale'),
+    servizioOggi: oggi.some(t => INGRESSI.includes(t.voce)),
+    settimana: settimana_(mie, c),
+    contatori: {
+      monteMinuti: conti.minutiExtra - conti.recuperi * lim.oreRecupero * 60,
+      minutiRecupero: lim.oreRecupero * 60,
+      permessiUsati: conti.permessi, permessiTotali: lim.permessi,
+      malattiaUsata: conti.malattia, malattiaRetribuita: lim.malattiaRetribuita, malattiaNonRetribuita: lim.malattiaNonRetribuita
+    },
+    timbrature: mie.slice(-60).reverse().map(t => ({ voce: t.voce, data: t.data, ora: t.ora }))
+  };
+}
+
+/** Ultimo ingresso di oggi non ancora chiuso, oppure null. */
+function aperto_(oggi) {
+  const ultima = oggi.filter(t => t.voce === 'Uscita' || INGRESSI.includes(t.voce)).pop();
+  return ultima && ultima.voce !== 'Uscita' ? ultima.voce : null;
+}
+
+/** Nome dell'assenza segnata oggi, oppure null. */
+function assenzaDi_(oggi) {
+  const t = oggi.find(x => ASSENZE.includes(x.voce) || x.voce === 'Recupero inizio');
+  return t ? t.voce.replace(' inizio', '') : null;
+}
+
+/** Giorni usati da lunedì a domenica: ingressi normali e assenze. I giorni di solo extra non contano. */
+function settimana_(mie, c) {
+  const lunedi = c.adesso.serie - (c.adesso.serie - 25569 + 3) % 7;
+  const giorni = new Set();
+  mie.forEach(t => {
+    if (t.voce !== 'Ingresso normale' && t.voce !== 'Recupero inizio' && !ASSENZE.includes(t.voce)) return;
+    const g = serieDa_(t.data);
+    if (g !== null && g >= lunedi && g < lunedi + 7) giorni.add(g);
+  });
+  return {
+    giorni: giorni.size, massimo: GIORNI_SETTIMANA,
+    normaleBloccato: giorni.size >= GIORNI_SETTIMANA && !giorni.has(c.adesso.serie)
+  };
+}
+
+/** Stesse regole della scheda Contatori. */
+function conta_(mie) {
+  const quante = v => mie.filter(t => t.voce === v).length;
+  const passaggi = mie.filter(t => t.voce === 'Uscita' || INGRESSI.includes(t.voce));
+  let minutiExtra = 0;
+  for (let i = 1; i < passaggi.length; i++) {
+    const a = passaggi[i - 1], b = passaggi[i];
+    if (a.voce === 'Ingresso extra' && b.voce === 'Uscita' && a.data === b.data) minutiExtra += minuti_(b.ora) - minuti_(a.ora);
+  }
+  return { minutiExtra: minutiExtra, recuperi: quante('Recupero inizio'), permessi: quante('Permesso ordinario'), malattia: quante('Malattia') };
+}
+
+/* ---------- Posizione ---------- */
+
+/**
+ * Confronta il telefono con la sede. Restituisce il testo per il foglio, i metri e se è lontano.
+ * Scheda Sedi: Sede | Coordinate | In sede fino a (metri) | Segnala oltre (metri).
+ */
+function posizione_(sede, p) {
+  if (p === undefined) return null; // app vecchia, che non manda la posizione
+  const s = leggiSedi_().find(x => x.nome === sede);
+  if (!s || !s.punto) return { testo: 'Sede senza coordinate' };
+  const lat = p && Number(p.lat), lon = p && Number(p.lon), margine = p && Number(p.precisione);
+  const valida = p && [p.lat, p.lon, p.precisione].every(x => typeof x === 'number' && isFinite(x)) &&
+    Math.abs(lat) <= 90 && Math.abs(lon) <= 180 && margine >= 0;
+  if (!valida) return { testo: 'Incerta: posizione non trovata' };
+  const metri = distanza_(s.punto, [lat, lon]);
+  if (margine > s.segnala) return { testo: 'Incerta: telefono poco preciso', metri: metri };
+  if (metri <= s.raggio) return { testo: 'In sede (' + distanzaTesto_(metri) + ')', metri: metri };
+  // Si toglie il margine di errore dichiarato dal telefono: nel dubbio non si segnala.
+  if (metri - margine > s.segnala) return { testo: 'Lontano (' + distanzaTesto_(metri) + ')', metri: metri, lontano: true };
+  return { testo: 'Incerta (' + distanzaTesto_(metri) + ')', metri: metri };
+}
+
+function leggiSedi_() {
+  const s = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('Sedi');
+  if (!s || s.getLastRow() < 2) return [];
+  return leggi_('Sedi', 4).map(v => {
+    const m = /^\s*(-?\d{1,2}\.\d+)\s*[,;]\s*(-?\d{1,3}\.\d+)\s*$/.exec(v[1]);
+    const metri = (x, predefinito) => Number(String(x).replace(/[^\d]/g, '')) || predefinito;
+    return { nome: v[0].trim(), punto: m ? [Number(m[1]), Number(m[2])] : null, raggio: metri(v[2], 150), segnala: metri(v[3], 1000) };
+  });
+}
+
+/** Metri tra due punti sulla terra. */
+function distanza_(a, b) {
+  const rad = x => x * Math.PI / 180;
+  const h = Math.pow(Math.sin(rad(b[0] - a[0]) / 2), 2) +
+    Math.cos(rad(a[0])) * Math.cos(rad(b[0])) * Math.pow(Math.sin(rad(b[1] - a[1]) / 2), 2);
+  return Math.round(2 * 6371000 * Math.asin(Math.min(1, Math.sqrt(h))));
+}
+
+function distanzaTesto_(m) {
+  return m < 1000 ? m + ' m' : (m / 1000).toFixed(1).replace('.', ',') + ' km';
+}
+
+/* ---------- Lettura e scrittura del foglio ---------- */
+
+function scheda_(nome) {
+  const s = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(nome);
+  if (!s) throw new Error('Manca la scheda ' + nome);
+  return s;
+}
+
+function leggi_(nome, colonne) {
+  const s = scheda_(nome), n = s.getLastRow() - 1;
+  // Si legge il testo mostrato: date e ore non subiscono spostamenti di fuso.
+  return n < 1 ? [] : s.getRange(2, 1, n, colonne).getDisplayValues();
+}
+
+function leggiRagazzi_() {
+  return leggi_('Ragazzi', 9).map((v, i) => ({
+    riga: i + 2, nome: v[0].trim(), sede: v[1].trim(), attivo: /^s[iì]$/i.test(v[2].trim()),
+    inizio: v[3], fine: v[4], codice: v[5].trim().toUpperCase(), telefono: v[6].trim(),
+    codiceVolontario: v[8].trim()
+  })).filter(r => r.nome);
+}
+
+function leggiTimbrature_() {
+  return leggi_('Timbrature', 7).map((v, i) => ({
+    riga: i + 2, nome: v[0].trim(), voce: v[2], data: dataPiena_(v[3]), ora: v[4], id: v[6]
+  })).filter(t => t.nome);
+}
+
+function limiti_() {
+  const v = {};
+  scheda_('Contatori').getRange(1, 1, 10, 2).getDisplayValues().forEach(r => { v[r[0].trim()] = r[1].trim(); });
+  const numero = nome => {
+    const n = Number(String(v[nome]).replace(',', '.'));
+    if (v[nome] === undefined || v[nome] === '' || isNaN(n)) throw new Error('Contatori: valore mancante o sbagliato in "' + nome + '"');
+    return n;
+  };
+  return {
+    permessi: numero('Permessi ordinari disponibili'),
+    malattiaRetribuita: numero('Malattia: giorni retribuiti'),
+    malattiaNonRetribuita: numero('Malattia: giorni non retribuiti'),
+    oreRecupero: numero('Ore scalate per ogni recupero'),
+    inizioRecupero: minuti_(v['Recupero: ora di inizio']),
+    email: v['Email per le segnalazioni']
+  };
+}
+
+function aggiungiRighe_(nome, righe) {
+  const s = scheda_(nome), prima = s.getLastRow() + 1;
+  const mancano = prima + righe.length - 1 - s.getMaxRows();
+  if (mancano > 0) s.insertRowsAfter(s.getMaxRows(), mancano + 500);
+  s.getRange(prima, 1, righe.length, righe[0].length).setValues(righe);
+}
+
+/* ---------- Utilità ---------- */
+
+function adesso_() {
+  const p = Utilities.formatDate(new Date(), FUSO, 'yyyy-MM-dd-HH-mm').split('-').map(Number);
+  const due = n => String(n).padStart(2, '0');
+  return {
+    serie: Math.round(Date.UTC(p[0], p[1] - 1, p[2]) / 86400000) + 25569, // data come numero del foglio
+    ora: (p[3] * 60 + p[4]) / 1440,
+    data: due(p[2]) + '/' + due(p[1]) + '/' + p[0],
+    oraTesto: due(p[3]) + ':' + due(p[4])
+  };
+}
+
+function minuti_(testo) {
+  const m = /^(\d{1,2})[:.](\d{2})/.exec(String(testo).trim());
+  if (!m) throw new Error('Ora non leggibile nel foglio: "' + testo + '"');
+  return Number(m[1]) * 60 + Number(m[2]);
+}
+
+function dataPiena_(testo) {
+  const m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(String(testo).trim());
+  return m ? m[1].padStart(2, '0') + '/' + m[2].padStart(2, '0') + '/' + m[3] : testo;
+}
+
+/** Da gg/mm/aaaa al numero di giorno del foglio, oppure null. */
+function serieDa_(testo) {
+  const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(testo);
+  return m ? Math.round(Date.UTC(Number(m[3]), Number(m[2]) - 1, Number(m[1])) / 86400000) + 25569 : null;
+}
+
+function nuovoCodice_() {
+  const lettere = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; // senza 0/O, 1/I/L
+  const b = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, Utilities.getUuid() + Utilities.getUuid());
+  return b.slice(0, 6).map(x => lettere[(x + 256) % 256 % lettere.length]).join('');
+}
+
+function impronta_(testo) {
+  return Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, testo)
+    .map(x => ('0' + ((x + 256) % 256).toString(16)).slice(-2)).join('');
+}
+
+function pulisciIp_(ip) {
+  return /^[0-9a-fA-F.:]{3,45}$/.test(String(ip || '')) ? String(ip) : '';
+}
+
+function avviso_(messaggio) {
+  const e = new Error(messaggio);
+  e.perUtente = true;
+  return e;
+}
+
+function risposta_(oggetto) {
+  return ContentService.createTextOutput(JSON.stringify(oggetto)).setMimeType(ContentService.MimeType.JSON);
+}
