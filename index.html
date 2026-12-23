@@ -175,8 +175,8 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--blu2);outline-o
     <button class="indietro" onclick="vai('home')">‹ Indietro</button>
     <div class="titolo">Timbratura in ingresso</div>
     <div class="sotto">Che tipo di ingresso?</div>
-    <button class="btn scelta" id="noBtn" onclick="scansiona()"><span class="ico">●</span><span>Normale<small id="noTesto">Orario di servizio</small></span></button>
-    <button class="btn scelta" onclick="timbra('Ingresso extra')"><span class="ico">★</span><span>Extra<small>Attività fuori orario</small></span></button>
+    <button class="btn scelta" id="noBtn" onclick="scansiona('Ingresso normale')"><span class="ico">●</span><span>Normale<small id="noTesto">Orario di servizio</small></span></button>
+    <button class="btn scelta" onclick="scansiona('Ingresso extra')"><span class="ico">★</span><span>Extra<small>Attività fuori orario</small></span></button>
   </section>
 
   <!-- QR CODE -->
@@ -187,7 +187,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--blu2);outline-o
     <div class="mirino" id="mirino"><video id="video" playsinline muted autoplay></video></div>
     <p class="qmsg" id="qMsg" role="status"></p>
     <button class="btn primario" id="qRiprova" onclick="accendi()" hidden>Riprova</button>
-    <button class="btn primario chiaro" id="qSenza" onclick="timbra('Ingresso normale')" hidden>Continua senza QR code</button>
+    <button class="btn primario chiaro" id="qSenza" onclick="timbra(voceQR,null)" hidden>Continua senza QR code</button>
   </section>
 
   <!-- ASSENTE -->
@@ -227,7 +227,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--blu2);outline-o
     <button class="secondario" id="chiudiBtn" onclick="vai('home')" hidden>Torna all'inizio</button>
   </section>
 
-  <div class="nota">Versione 0.6<br>Suessola Digital</div>
+  <div class="nota">Versione 0.7<br>Suessola Digital</div>
 </div>
 
 <script>/* jsQR 1.4.0, licenza Apache 2.0 */
@@ -343,10 +343,10 @@ function elenco(righe){ // le righe arrivano dalla più recente
 
 /* ---------- QR code della sede ---------- */
 const QR_SEDE=/^TIMBRATURA-SC:[A-Z0-9-]+$/;
-let flusso=null,giroQR=0,lettura=null,avvisoQR=null;
+let voceQR='Ingresso normale',flusso=null,giroQR=0,lettura=null,avvisoQR=null;
 function spegni(){giroQR++;clearTimeout(lettura);clearTimeout(avvisoQR);if(flusso){flusso.getTracks().forEach(t=>t.stop());flusso=null}$('video').srcObject=null}
-window.scansiona=()=>{ // un passo in più nella cronologia: il tasto indietro torna alla scelta dell'ingresso
-  if(occupato)return;history.pushState({pagina:true,passi:2},'');vai('scansione');accendi()};
+window.scansiona=voce=>{ // un passo in più nella cronologia: il tasto indietro torna alla scelta dell'ingresso
+  if(occupato)return;voceQR=voce;history.pushState({pagina:true,passi:2},'');vai('scansione');accendi()};
 window.accendi=async()=>{
   spegni();const mio=giroQR,dice=t=>{$('qMsg').textContent=t};
   $('mirino').classList.remove('letto');$('mirino').hidden=false;$('qRiprova').hidden=$('qSenza').hidden=true;dice('Apro la fotocamera…');
@@ -358,6 +358,8 @@ window.accendi=async()=>{
   if(mio!==giroQR)return f.getTracks().forEach(t=>t.stop()); // nel frattempo ha cambiato pagina
   flusso=f;const v=$('video');v.srcObject=f;v.play().catch(()=>{});
   dice('Tieni il codice dentro il riquadro.');
+  // un extra può essere un evento fuori sede, dove il foglio non c'è
+  if(voceQR==='Ingresso extra')$('qSenza').hidden=false;
   avvisoQR=setTimeout(()=>{if(mio===giroQR){dice('Non si legge? Avvicinati e cerca un punto con più luce.');$('qSenza').hidden=false}},12000);
   const tela=document.createElement('canvas'),x=tela.getContext('2d',{willReadFrequently:true});
   const guarda=()=>{
@@ -369,7 +371,7 @@ window.accendi=async()=>{
       if(q&&q.data){
         if(QR_SEDE.test(q.data.trim())){clearTimeout(avvisoQR);$('mirino').classList.add('letto');dice('QR code letto');
           if(navigator.vibrate)navigator.vibrate(80);
-          lettura=setTimeout(()=>{if(mio===giroQR)timbra('Ingresso normale')},500);return}
+          const letto=q.data.trim();lettura=setTimeout(()=>{if(mio===giroQR)timbra(voceQR,letto)},500);return}
         dice('Questo non è il QR code della sede.')}}
     lettura=setTimeout(guarda,150)};
   guarda();
@@ -389,7 +391,8 @@ function esito(voce,r){
   if(voce==='Permesso straordinario')return['Permesso straordinario segnato',oggi,GIUST];
   return[voce+' segnata',oggi+'\nSvolta con l\'ente capofila'];
 }
-window.timbra=voce=>invia({voce,id:nuovoId()});
+// qr: codice letto, null se saltato, assente per uscite e assenze
+window.timbra=(voce,qr)=>invia({voce,qr,id:nuovoId()});
 window.riprova=()=>inSospeso&&invia(inSospeso); // stesso id: il foglio non scrive due volte
 async function invia(t){
   if(occupato)return;occupato=true;inSospeso=t;
