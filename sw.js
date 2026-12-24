@@ -1,5 +1,5 @@
 // Prima la rete, così gli aggiornamenti si vedono subito; senza rete si usa la copia salvata.
-const COPIA='timbratura-0.5';
+const COPIA='timbratura-0.8';
 const FILE=['./','index.html','manifest.webmanifest','icona-192.png','icona-512.png'];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(COPIA).then(c=>c.addAll(FILE)))});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('timbratura-')&&x!==COPIA).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));

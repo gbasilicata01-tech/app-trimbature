@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Timbratura servizio civile</title>
+<title>Adsum</title>
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#0b3d91">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icona-192.png">
 <link rel="apple-touch-icon" href="icona-192.png">
-<meta name="apple-mobile-web-app-title" content="Timbratura">
+<meta name="apple-mobile-web-app-title" content="Adsum">
 <style>
 :root{color-scheme:light;
   --blu:#0b3d91; --blu2:#1658c9; --verde:#1f8a4c; --rosso:#c62f3a; --arancio:#e08a00;
@@ -120,6 +120,8 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--blu2);outline-o
 /* angolo bianco dietro il logo */
 #home .logo{filter:none;position:relative;z-index:1}#home{position:relative}#home::before{content:"";position:absolute;left:0;top:-1px;width:300px;height:186px;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22300%22%20height%3D%22186%22%20viewBox%3D%220%200%20260%20160%22%20preserveAspectRatio%3D%22none%22%3E%3Cpath%20d%3D%22M0%200H258C238%2034%20236%2070%20214%20104C188%20146%20120%20156%200%20150Z%22%20fill%3D%22%239dbdf0%22%2F%3E%3Cpath%20d%3D%22M0%200H246C226%2032%20226%2066%20204%2098C180%20138%20116%20147%200%20142Z%22%20fill%3D%22%23fff%22%2F%3E%3C%2Fsvg%3E")}#home .logo{margin-top:0}#home .testa{padding-top:22px}
 @media (max-height:680px){.telefono[data-pagina="home"]{background-size:100% calc(100% - 288px)}#home{padding-top:14px}#home .logo{width:136px;height:105px}#home::before{width:250px;height:142px;background-size:100% 100%}#home .testa{padding:14px 0 30px;gap:3px}#home .nome{font-size:21px}#home .periodo{font-size:14px}#home .btn{padding:12px 18px;margin-bottom:10px}#home .btn:last-child{margin-bottom:0}}
+#home .marchio{position:absolute;z-index:1;top:112px;right:20px;color:#fff;font-size:20px;font-weight:800;letter-spacing:.14em;margin-right:-.14em;line-height:1}
+@media (max-height:680px){#home .marchio{top:92px;font-size:18px}}
 </style>
 </head>
 <body>
@@ -156,6 +158,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--blu2);outline-o
 
   <!-- HOME -->
   <section class="schermata" id="home">
+    <div class="marchio">ADSUM</div>
     <div class="logo" role="img" aria-label="Biblioteche Civiche Suessolane"></div>
     <div class="testa">
       <div class="nome" id="hNome"></div>
@@ -187,7 +190,6 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--blu2);outline-o
     <div class="mirino" id="mirino"><video id="video" playsinline muted autoplay></video></div>
     <p class="qmsg" id="qMsg" role="status"></p>
     <button class="btn primario" id="qRiprova" onclick="accendi()" hidden>Riprova</button>
-    <button class="btn primario chiaro" id="qSenza" onclick="timbra(voceQR,null)" hidden>Continua senza QR code</button>
   </section>
 
   <!-- ASSENTE -->
@@ -227,7 +229,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--blu2);outline-o
     <button class="secondario" id="chiudiBtn" onclick="vai('home')" hidden>Torna all'inizio</button>
   </section>
 
-  <div class="nota">Versione 0.7<br>Suessola Digital</div>
+  <div class="nota">v0.8<br>Suessola Digital</div>
 </div>
 
 <script>/* jsQR 1.4.0, licenza Apache 2.0 */
@@ -349,18 +351,16 @@ window.scansiona=voce=>{ // un passo in più nella cronologia: il tasto indietro
   if(occupato)return;voceQR=voce;history.pushState({pagina:true,passi:2},'');vai('scansione');accendi()};
 window.accendi=async()=>{
   spegni();const mio=giroQR,dice=t=>{$('qMsg').textContent=t};
-  $('mirino').classList.remove('letto');$('mirino').hidden=false;$('qRiprova').hidden=$('qSenza').hidden=true;dice('Apro la fotocamera…');
+  $('mirino').classList.remove('letto');$('mirino').hidden=false;$('qRiprova').hidden=true;dice('Apro la fotocamera…');
   let f;
   try{f=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:'environment',width:{ideal:1280},height:{ideal:720}}})}
   catch(e){if(mio!==giroQR)return;
     dice(e&&e.name==='NotAllowedError'?'Consenti la fotocamera a questa app nelle impostazioni del telefono, poi premi Riprova.':'La fotocamera non si apre.');
-    $('mirino').hidden=true;$('qRiprova').hidden=$('qSenza').hidden=false;return}
+    $('mirino').hidden=true;$('qRiprova').hidden=false;return}
   if(mio!==giroQR)return f.getTracks().forEach(t=>t.stop()); // nel frattempo ha cambiato pagina
   flusso=f;const v=$('video');v.srcObject=f;v.play().catch(()=>{});
   dice('Tieni il codice dentro il riquadro.');
-  // un extra può essere un evento fuori sede, dove il foglio non c'è
-  if(voceQR==='Ingresso extra')$('qSenza').hidden=false;
-  avvisoQR=setTimeout(()=>{if(mio===giroQR){dice('Non si legge? Avvicinati e cerca un punto con più luce.');$('qSenza').hidden=false}},12000);
+  avvisoQR=setTimeout(()=>{if(mio===giroQR)dice('Non si legge? Avvicinati e cerca un punto con più luce.')},12000);
   const tela=document.createElement('canvas'),x=tela.getContext('2d',{willReadFrequently:true});
   const guarda=()=>{
     if(mio!==giroQR)return;
@@ -391,7 +391,7 @@ function esito(voce,r){
   if(voce==='Permesso straordinario')return['Permesso straordinario segnato',oggi,GIUST];
   return[voce+' segnata',oggi+'\nSvolta con l\'ente capofila'];
 }
-// qr: codice letto, null se saltato, assente per uscite e assenze
+// qr: codice letto, serve per ogni ingresso; assente per uscite e assenze
 window.timbra=(voce,qr)=>invia({voce,qr,id:nuovoId()});
 window.riprova=()=>inSospeso&&invia(inSospeso); // stesso id: il foglio non scrive due volte
 async function invia(t){

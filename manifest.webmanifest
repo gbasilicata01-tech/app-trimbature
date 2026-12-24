@@ -1,6 +1,6 @@
 {
-  "name": "Timbratura servizio civile",
-  "short_name": "Timbratura",
+  "name": "Adsum",
+  "short_name": "Adsum",
   "lang": "it",
   "start_url": "./",
   "scope": "./",
@@ -27,5 +27,6 @@
       "type": "image/png",
       "purpose": "maskable"
     }
-  ]
+  ],
+  "description": "Timbrature del servizio civile"
 }
