@@ -93,8 +93,8 @@ nav button.piu{background:var(--blu);color:#fff;border-color:var(--blu)}
 .filtri button[aria-pressed=true]{background:var(--blu);color:#fff}
 .scelta,.foglio{background:#fff;border-radius:18px;padding:16px 22px 18px}
 .campi{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px 20px}.campi>div{flex:1 1 280px;min-width:0}
-.campi label,.assegna label{display:block;font-weight:700;margin-bottom:6px}
-.campi select,.campi input[type=search],.assegna select{width:100%;height:48px;padding:0 16px;border:2px solid #7f8cab;border-radius:14px;background:#fff}
+.campi label{display:block;font-weight:700;margin-bottom:6px}
+.campi select,.campi input[type=search]{width:100%;height:48px;padding:0 16px;border:2px solid #7f8cab;border-radius:14px;background:#fff}
 #chiRagazzo{font-weight:700}
 .campi .spunta{flex:0 0 auto;height:48px;margin:0;display:flex;align-items:center;gap:10px;cursor:pointer}.spunta input{width:24px;height:24px;margin:0;accent-color:var(--blu)}
 #esito{margin:14px 0 8px;font-size:15px;color:var(--grigio)}
@@ -112,8 +112,23 @@ nav button.piu{background:var(--blu);color:#fff;border-color:var(--blu)}
 .conti{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
 .conti>div{background:#fff;border-radius:14px;padding:9px 14px}.conti div div{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0 8px}
 .conti span{font-size:15px;font-weight:700}.conti b{font-size:20px;font-weight:800;color:var(--blu);white-space:nowrap}.conti b.alto{color:#c62f3a}.conti p{margin:0;font-size:14px;color:var(--grigio)}
-.assegna{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));align-items:start;gap:12px 20px;margin-bottom:16px}
-.assegna p{margin:8px 0 0;color:#8a4b00;font-size:15px;font-weight:700}
+.codici{min-width:480px;margin-bottom:14px}.codici thead th{padding:0 12px 6px 0}.codici tbody>tr>*{padding:7px 12px 7px 0;border-bottom:0;border-top:1px solid var(--linea)}
+.codici tbody th{font-weight:400;color:var(--grigio)}.codici td:nth-child(2){font-weight:700;overflow-wrap:anywhere}.codici small{display:block;font-size:15px;color:var(--grigio)}
+.codici select{width:100%;height:44px;padding:0 12px;border:2px solid #7f8cab;border-radius:12px;background:#fff}.codici p{margin:8px 0 0;color:#8a4b00;font-size:15px;font-weight:700}
+.dove{flex:1 0 100%;font-size:15px;color:var(--blu)}
+.legenda{display:flex;flex-wrap:wrap;gap:8px 22px;font-size:15px}.legenda span{display:inline-flex;align-items:center;gap:8px}.legenda i{width:28px;height:22px;border-radius:6px;border:2px solid}
+#p-giorni .elenco{flex:none}
+.filtri>strong{align-self:center;margin-right:8px;color:var(--grigio)}
+#formNuovo{flex:999 1 520px;min-width:0;display:flex;flex-direction:column;gap:18px;padding:22px 26px}
+#formNuovo .tre{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:18px 20px}
+#formNuovo .coppia{display:flex;flex-wrap:wrap;gap:18px 20px}.coppia>div{flex:1 1 200px;min-width:0}.coppia>div+div{flex:2 1 420px}
+#formNuovo label,#formNuovo b{display:block;font-weight:700;margin-bottom:6px}#formNuovo small{display:block;margin-top:6px;font-size:15px;color:var(--grigio)}
+#formNuovo input,#formNuovo select,.fisso{width:100%;height:48px;padding:0 16px;border:2px solid #7f8cab;border-radius:14px;background:#fff}
+.fisso{display:flex;align-items:center;border-color:#eef2f8;background:#eef2f8}#formNuovo .pieno{min-height:50px;font-size:20px}
+#suaScheda{flex:1 1 400px;min-width:0;background:var(--blu);color:#fff;border-radius:18px;padding:22px 26px;display:flex;flex-direction:column;gap:16px}
+#suaScheda h2{margin:0;font-size:22px}#suaScheda h3{margin:0;font-size:28px;line-height:1.15;overflow-wrap:anywhere}#suaScheda p{margin:6px 0 0;color:#dde6f6}
+#suaScheda dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 16px;overflow-wrap:anywhere}#suaScheda dt,#suaScheda small{color:#dde6f6}#suaScheda dd{margin:0}#suaScheda dd small{display:block;font-size:inherit}
+#suaScheda .chiave{background:#fff;color:var(--testo);border-radius:12px;padding:18px 20px}.chiave b{display:block;font-size:44px;letter-spacing:.08em;line-height:1.2}.chiave p,#suaScheda .chiave p{margin:0;font-size:15px;color:var(--grigio)}
 .dati{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:0 28px;margin:0}
 .dati div{padding:6px 0;border-top:1px solid var(--linea);display:grid;grid-template-columns:160px minmax(0,1fr);gap:4px 12px;overflow-wrap:anywhere}.dati dt{color:var(--grigio)}.dati dd{margin:0}.dati .tutta{grid-column:1/-1}
 .frecce{display:flex;flex-wrap:wrap;align-items:center;gap:10px}.frecce h2{margin:0;min-width:210px;text-align:center;font-size:22px;font-weight:800;color:var(--blu)}
@@ -160,7 +175,7 @@ html,body,#pannello{background:#fff}#pannello{min-height:0}header,.tricolore,.te
 <button type="button" data-p="giorni">Giorni utilizzati</button>
 <button type="button" data-p="ragazzo">Scheda ragazzo</button>
 <button type="button" disabled title="In arrivo">Servizio</button>
-<button type="button" disabled title="In arrivo">+ Nuovo ragazzo</button>
+<button type="button" class="piu" data-p="nuovo">+ Nuovo ragazzo</button>
 <button type="button" id="esci"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 2H3v14h4M8 9h8M12.5 5.5L16 9l-3.5 3.5"/></svg>Esci</button>
 </nav>
 </header>
@@ -172,7 +187,7 @@ html,body,#pannello{background:#fff}#pannello{min-height:0}header,.tricolore,.te
 <div class="colonne">
 <section class="elenco">
 <div class="testa"><h2 class="t">Timbrature</h2><div id="sedi"></div></div>
-<div class="scorri"><table><thead><tr><th scope="col" style="width:19%">Ragazzo</th><th scope="col" style="width:27%">Sede</th><th scope="col" style="width:9%">Entrata</th><th scope="col" style="width:9%">Uscita</th><th scope="col" style="width:25%">Stato</th><th scope="col" class="dx" style="width:11%">Orari</th></tr></thead><tbody id="righe"></tbody></table></div>
+<div class="scorri"><table><thead><tr><th scope="col" style="width:19%">Ragazzo</th><th scope="col" style="width:27%">Sede operativa</th><th scope="col" style="width:9%">Entrata</th><th scope="col" style="width:9%">Uscita</th><th scope="col" style="width:25%">Stato</th><th scope="col" class="dx" style="width:11%">Orari</th></tr></thead><tbody id="righe"></tbody></table></div>
 </section>
 <section class="lato">
 <form id="modifica" aria-label="Correggi orari" hidden novalidate>
@@ -203,8 +218,24 @@ html,body,#pannello{background:#fff}#pannello{min-height:0}header,.tricolore,.te
 </div>
 <div id="p-giorni" class="pagina" hidden>
 <div class="testa"><div class="su"><h1 class="giorno">Giorni utilizzati</h1><p>Contati sull'intero anno di servizio</p></div><div id="sediGiorni" class="filtri"></div></div>
-<section class="elenco"><div class="scorri"><table class="largo"><thead><tr><th scope="col" style="width:16%">Ragazzo</th><th scope="col" style="width:20%">Sede</th><th scope="col" style="width:21%" id="tPermessi"></th><th scope="col" style="width:24%" id="tMalattia"></th><th scope="col" style="width:9%">Ore extra</th><th scope="col" style="width:10%">Fine servizio</th></tr></thead><tbody id="righeGiorni"></tbody></table></div></section>
+<section class="elenco"><div class="scorri"><table class="largo"><thead><tr><th scope="col" style="width:16%">Ragazzo</th><th scope="col" style="width:20%">Sede attuativa</th><th scope="col" style="width:21%" id="tPermessi"></th><th scope="col" style="width:24%" id="tMalattia"></th><th scope="col" style="width:9%">Ore extra</th><th scope="col" style="width:10%">Fine servizio</th></tr></thead><tbody id="righeGiorni"></tbody></table></div></section>
 <p class="spiega" id="spiegaGiorni"></p>
+</div>
+<div id="p-nuovo" class="pagina" hidden>
+<h1 class="giorno">Nuovo ragazzo</h1>
+<div class="colonne">
+<form id="formNuovo" class="foglio" novalidate>
+<div class="tre"><div><label for="nNome">Nome</label><input id="nNome" type="text" autocomplete="off"></div><div><label for="nCognome">Cognome</label><input id="nCognome" type="text" autocomplete="off"></div><div><label for="nVolontario">Codice volontario</label><input id="nVolontario" type="text" autocomplete="off"></div></div>
+<div class="tre"><div><label for="nNascita">Data di nascita</label><input id="nNascita" type="date" autocomplete="off"></div><div><label for="nNumero">Numero di telefono</label><input id="nNumero" type="tel" autocomplete="off"></div><div><label for="nMail">Mail</label><input id="nMail" type="email" autocomplete="off"></div></div>
+<div><label for="nIndirizzo">Indirizzo</label><input id="nIndirizzo" type="text" autocomplete="off"></div>
+<div class="coppia"><div><label for="nProgetto">Codice progetto</label><input id="nProgetto" type="text" autocomplete="off" list="progetti"></div><div><label for="nTitolo">Titolo progetto</label><input id="nTitolo" type="text" autocomplete="off"></div></div><datalist id="progetti"></datalist>
+<div><div class="coppia"><div><b>Codice sede attuativa</b><div class="fisso" id="nCodiceSede"></div></div><div><label for="nSede">Nome sede attuativa</label><select id="nSede"></select></div></div>
+<small>È la sede della domanda. La sede operativa la registra il QR code a ogni ingresso.</small></div>
+<div class="tre"><div><label for="nOlp">OLP di riferimento</label><select id="nOlp"></select></div><div><label for="nInizio">Primo giorno di servizio</label><input id="nInizio" type="date" autocomplete="off"></div><div><b>Ultimo giorno</b><div class="fisso" id="nFine"></div><small>Calcolato da solo: un anno meno un giorno</small></div></div>
+<button class="pieno" id="nSalva">Aggiungi ragazzo</button>
+</form>
+<aside id="suaScheda" aria-live="polite"></aside>
+</div>
 </div>
 </main>
 </div>
@@ -284,7 +315,7 @@ setInterval(()=>{if(sessione&&pagina==='oggi'&&dati&&!document.hidden&&!scelto&&
 
 /* ---------- pagine ---------- */
 let pagina='oggi',giroP=0,registro=null,ragazzo=null,mese=null,sedeGiorni='';
-const PAGINE=['oggi','ragazzo','giorni'];
+const PAGINE=['oggi','ragazzo','giorni','nuovo'];
 function vai(p){
   pagina=p;giroP++;avviso('');
   PAGINE.forEach(x=>$('p-'+x).hidden=x!==p);
@@ -293,8 +324,8 @@ function vai(p){
 }
 document.querySelectorAll('nav [data-p]').forEach(b=>b.onclick=()=>vai(b.dataset.p));
 function svuotaPagine(){
-  giroP++;registro=ragazzo=mese=null;sedeGiorni='';pagina='oggi';
-  for(const id of ['chiRagazzo','trovati','scheda','vistaMese','righeGiorni','sediGiorni'])$(id).replaceChildren();
+  giroP++;registro=ragazzo=mese=null;sedeGiorni='';pagina='oggi';$('formNuovo').reset();creato=null;titoloMesso='';
+  for(const id of ['chiRagazzo','trovati','scheda','vistaMese','righeGiorni','sediGiorni','suaScheda','progetti','nSede','nOlp','nCodiceSede','nFine'])$(id).replaceChildren();
   $('cerca').value='';$('conclusi').checked=false;$('risultati').hidden=$('scheda').hidden=$('vistaMese').hidden=true;$('vistaScheda').hidden=false;
   PAGINE.forEach(x=>$('p-'+x).hidden=x!=='oggi');
   document.querySelectorAll('nav [data-p]').forEach(b=>b.dataset.p==='oggi'?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
@@ -312,6 +343,7 @@ async function caricaRegistro(){
   const x=await prendi('ragazzi');if(!x)return;
   registro=x;avviso('');
   if(pagina==='giorni')return disegnaGiorni();
+  if(pagina==='nuovo')return disegnaNuovo();
   disegnaScelta();
   const nome=ragazzo?ragazzo.ragazzo.nome:(attivi()[0]||{}).nome;
   if(nome)apriRagazzo(nome,true);else avviso('Nel foglio non ci sono ragazzi attivi.');
@@ -350,10 +382,13 @@ function voci(g){
 }
 function disegnaScheda(){
   const d=ragazzo,r=d.ragazzo,k=d.conti,L=d.limiti,via=r.stato!=='attivo';
+  const solo=v=>(d.sedi.find(s=>s.valore===v)||{nome:v||'Nessuna sede'}).nome,altrove=g=>[...new Set(g.turni.map(t=>t.sede))].filter(s=>s&&s!==r.sede);
   const passate=d.giornate.filter(g=>g.data!==d.data).slice(-13).reverse(),oggi=d.giornate.find(g=>g.data===d.data);
   const ultime=el('section',{className:'foglio'},el('h2',{className:'t',textContent:'Ultime giornate'}),
-    ...(passate.length?passate.map(g=>{const v=voci(g);return el('div',{className:'gio'},el('strong',{textContent:estesa(g.data)}),el('span',{},...v.flatMap((x,i)=>[i?el('br'):null,el('span',{className:x[2]?'manca':'',textContent:x[0]+(x[1]&&x[1]!=='Servizio'?', '+x[1][0].toLowerCase()+x[1].slice(1):'')})])))}):[el('p',{className:'spiega',textContent:'Nessuna giornata registrata.'})]));
+    ...(passate.length?passate.map(g=>{const v=voci(g);return el('div',{className:'gio'},el('strong',{textContent:estesa(g.data)}),el('span',{},...v.flatMap((x,i)=>[i?el('br'):null,el('span',{className:x[2]?'manca':'',textContent:x[0]+(x[1]&&x[1]!=='Servizio'?', '+x[1][0].toLowerCase()+x[1].slice(1):'')})])),
+      altrove(g).length?el('span',{className:'dove',textContent:'Sede operativa: '+altrove(g).map(solo).join(', ')}):null)}):[el('p',{className:'spiega',textContent:'Nessuna giornata registrata.'})]));
   const totM=L.retribuita+L.nonRetribuita,ore=k.monteMinuti;
+  const ultimo=d.giornate.filter(g=>g.turni.length).pop(),opera=ultimo&&ultimo.turni[ultimo.turni.length-1].sede,codice=v=>(d.sedi.find(s=>s.valore===v)||{}).codice||'–';
   const caselle=[
     via?['Servizio',STATO[r.stato],r.stato==='concluso'?'il '+r.fine:'segnato nel foglio']:['Settimana',d.settimana+' su '+d.giorniSettimana,'giorni, da lunedì'],
     ['Permessi',k.permessi+' su '+L.permessi,k.permessi>=L.permessi?'ordinari, finiti':'ordinari, restano '+(L.permessi-k.permessi),k.permessi>=L.permessi-2],
@@ -361,23 +396,24 @@ function disegnaScheda(){
     ['Ore extra',oreCorte(ore),via?'rimaste a fine servizio':ore>=L.minutiRecupero?'recupero possibile':L.minutiRecupero/60+' per un recupero']];
   const scelta=(id,testo,campo,valore,opzioni,extra)=>{
     const s=el('select',{id,onchange:()=>assegna(campo,s.value)},...opzioni);s.value=valore;
-    return el('div',{},Object.assign(el('label',{textContent:testo}),{htmlFor:id}),s,extra)};
+    s.setAttribute('aria-label',testo);return el('div',{},s,extra)};
+  const rigaC=(n,c,...v)=>el('tr',{},Object.assign(el('th',{textContent:n}),{scope:'row'}),el('td',{textContent:c}),el('td',{},...v)),colonna=(t,w)=>{const h=Object.assign(el('th',{textContent:t}),{scope:'col'});h.style.width=w;return h};
   const olp=d.olp.find(o=>o.nome===r.olp),spento=r.olp&&!(olp&&olp.attivo);
   const dt=(n,v,tutta)=>el('div',{className:tutta?'tutta':''},el('dt',{textContent:n}),el('dd',{textContent:v||'–'}));
   const periodo=r.inizio?(r.stato==='concluso'?'Ha fatto servizio':'In servizio')+' dal '+r.inizio+(r.fine?' al '+r.fine:''):'Data di inizio non inserita';
   $('scheda').replaceChildren(ultime,el('div',{className:'destra'},
-    el('section',{className:'fascia'+(via?' via':'')},el('div',{},el('b',{textContent:r.nome}),el('p',{textContent:nomeSede(d.sedi,r.sede)+(r.codiceVolontario?', codice volontario '+r.codiceVolontario:'')}),
-      el('p',{textContent:periodo+'. OLP: '+(r.olp?r.olp+(spento?' (non attivo, da riassegnare)':''):'da assegnare')})),
+    el('section',{className:'fascia'+(via?' via':'')},el('div',{},el('b',{textContent:r.nome}),el('p',{textContent:periodo})),
       el('strong',{textContent:via?(r.stato==='concluso'?'Servizio concluso':'Non attivo'):'Oggi: '+(oggi?voci(oggi).map(x=>x[0]+(x[1]?', '+x[1].toLowerCase():'')).join(' · '):'non ha ancora timbrato')})),
     el('div',{className:'conti'},...caselle.map(c=>el('div',{},el('div',{},el('span',{textContent:c[0]}),el('b',{className:c[3]?'alto':'',textContent:c[1]})),el('p',{textContent:c[2]})))),
     el('section',{className:'foglio'},el('h2',{className:'t',textContent:'Dati del ragazzo'}),
-      el('div',{className:'assegna'},
-        scelta('sedeR','Sede e codice sede','sede',r.sede,[...d.sedi.filter(s=>s.attiva||s.valore===r.sede).map(s=>el('option',{value:s.valore,textContent:s.nome+(s.codice?', '+s.codice:'')})),
-          ...(r.sede&&!d.sedi.some(s=>s.valore===r.sede)?[el('option',{value:r.sede,textContent:r.sede+' (non è tra le sedi)'})]:[]),el('option',{value:'',textContent:'Nessuna sede'})]),
-        scelta('olpR','OLP di riferimento','olp',r.olp,[el('option',{value:'',textContent:'Da assegnare'}),...d.olp.filter(o=>o.attivo).map(o=>el('option',{value:o.nome,textContent:o.nome})),
-          ...(spento?[el('option',{value:r.olp,textContent:r.olp+' (non attivo)',disabled:true})]:[])],spento?el('p',{textContent:'Questo OLP non è più attivo: scegline un altro.'}):null)),
-      el('dl',{className:'dati'},dt('Nome e cognome',r.nome),dt('Data di nascita',r.nascita),dt('Numero di telefono',r.numero),dt('Mail',r.mail),dt('Codice volontario',r.codiceVolontario),dt('Codice progetto',r.progetto),
-        dt('Servizio',r.inizio&&r.inizio+(r.fine?'–'+r.fine:'')),dt('Codice per l\'app',r.codice),dt('Indirizzo',r.indirizzo,true))),
+      el('div',{className:'scorri'},el('table',{className:'codici'},el('thead',{},el('tr',{},colonna('','25%'),colonna('Codice','22%'),colonna('Nome o titolo',''))),el('tbody',{},
+        rigaC('Volontario',r.codiceVolontario||'–',r.nome),rigaC('Progetto',r.progetto||'–',r.titoloProgetto||'–'),
+        rigaC('Sede attuativa',codice(r.sede),scelta('sedeR','Sede attuativa','sede',r.sede,[...d.sedi.filter(s=>s.attiva||s.valore===r.sede).map(s=>el('option',{value:s.valore,textContent:s.nome})),
+          ...(r.sede&&!d.sedi.some(s=>s.valore===r.sede)?[el('option',{value:r.sede,textContent:r.sede+' (non è tra le sedi)'})]:[]),el('option',{value:'',textContent:'Nessuna sede'})])),
+        rigaC('Sede operativa',ultimo?codice(opera):'–',ultimo?solo(opera):'–',el('small',{textContent:ultimo?'Ultimo ingresso: '+estesa(ultimo.data).toLowerCase():'La registra il QR code al primo ingresso'})),
+        rigaC('OLP di riferimento','',scelta('olpR','OLP di riferimento','olp',r.olp,[el('option',{value:'',textContent:'Da assegnare'}),...d.olp.filter(o=>o.attivo).map(o=>el('option',{value:o.nome,textContent:o.nome})),
+          ...(spento?[el('option',{value:r.olp,textContent:r.olp+' (non attivo)',disabled:true})]:[])],spento?el('p',{textContent:'Questo OLP non è più attivo: scegline un altro.'}):null))))),
+      el('dl',{className:'dati'},dt('Data di nascita',r.nascita),dt('Numero di telefono',r.numero),dt('Mail',r.mail),dt('Codice per l\'app',r.codice),dt('Indirizzo',r.indirizzo,true))),
     el('button',{type:'button',className:'pieno',textContent:'Riepilogo mensile',onclick:()=>{avviso('');mese=null;$('vistaScheda').hidden=true;$('vistaMese').hidden=false;disegnaMese();scrollTo(0,0)}})));
   $('scheda').hidden=false;
 }
@@ -385,7 +421,7 @@ const oreCorte=m=>{const s=m<0?'-':'',a=Math.abs(m),r=a%60;return s+Math.floor(a
 async function assegna(campo,valore){
   const nome=ragazzo.ragazzo.nome;$('sedeR').disabled=$('olpR').disabled=true;avviso('Salvo…',true);
   const mio=giroP+1,x=await prendi('assegna',{nome,campo,valore});
-  if(x){ragazzo=x;const r=registro.ragazzi.find(q=>q.nome===nome);if(r)r.sede=x.ragazzo.sede;disegnaScheda();avviso((campo==='sede'?'Sede':'OLP')+' di '+nome+' salvat'+(campo==='sede'?'a':'o')+' nel foglio.',true)}
+  if(x){ragazzo=x;const r=registro.ragazzi.find(q=>q.nome===nome);if(r)r.sede=x.ragazzo.sede;disegnaScheda();avviso((campo==='sede'?'Sede attuativa':'OLP')+' di '+nome+' salvat'+(campo==='sede'?'a':'o')+' nel foglio.',true)}
   else if(mio===giroP&&ragazzo)disegnaScheda(); // non salvato: si rimette il valore di prima
 }
 
@@ -414,10 +450,11 @@ function disegnaMese(){
   $('vistaMese').replaceChildren(
     el('div',{className:'testa comandi'},el('div',{className:'su'},el('button',{type:'button',className:'torna',textContent:'Torna alla scheda',onclick:()=>{$('vistaMese').hidden=true;$('vistaScheda').hidden=false}}),el('h1',{className:'giorno',textContent:'Riepilogo mensile'})),
       el('div',{className:'frecce'},freccia('Mese precedente',-1,mese<=da,'M13 3 6 10l7 7'),el('h2',{textContent:MESI[m]+' '+anno}),freccia('Mese successivo',1,mese>=a,'m7 3 7 7-7 7'),el('button',{type:'button',className:'pieno',textContent:'Stampa',onclick:()=>print()}))),
-    el('section',{className:'fascia'+(r.stato!=='attivo'?' via':'')},el('div',{},el('b',{textContent:r.nome}),el('p',{textContent:nomeSede(d.sedi,r.sede)+(r.codiceVolontario?', codice volontario '+r.codiceVolontario:'')})),
+    el('section',{className:'fascia'+(r.stato!=='attivo'?' via':'')},el('div',{},el('b',{textContent:r.nome}),el('p',{textContent:(r.codiceVolontario?'Codice volontario '+r.codiceVolontario+'. ':'')+'Sede attuativa: '+nomeSede(d.sedi,r.sede)})),
       el('div',{className:'totali'},tot(nS,nS===1?'giorno di servizio':'giorni di servizio'),tot(nA,nA===1?'giorno di assenza':'giorni di assenza'),tot(oreCorte(nE),'ore extra'))),
     el('section',{className:'foglio'},el('div',{className:'scorri'},el('table',{className:'cal'},el('thead',{},el('tr',{},...['Lunedì','Martedì','Mercoledì','Giovedì','Venerdì','Sabato','Domenica'].map(x=>Object.assign(el('th',{textContent:x}),{scope:'col'})))),
       el('tbody',{},...Array.from({length:celle.length/7},(_,w)=>el('tr',{},...celle.slice(w*7,w*7+7))))))),
+    el('div',{className:'legenda'},...[['s','Servizio, anche con extra'],['e','Solo extra'],['FAD','Formazione e FAD'],['Permesso ordinario','Permessi'],['Malattia','Malattia'],['Recupero','Recupero']].map(([k,t])=>{const i=el('i');i.style.background=COLORI[k][0];i.style.borderColor=COLORI[k][1];return el('span',{},i,t)})),
     el('p',{className:'spiega',textContent:'Casella vuota: nessuna timbratura.'}));
 }
 
@@ -425,7 +462,7 @@ function disegnaMese(){
 function disegnaGiorni(){
   const L=registro.limiti,tot=L.retribuita+L.nonRetribuita,tutti=attivi();
   const sedi=[...new Set(tutti.map(r=>r.sede))].sort();if(sedeGiorni&&!sedi.includes(sedeGiorni))sedeGiorni='';
-  $('sediGiorni').replaceChildren(...['',...sedi.filter(Boolean)].map(s=>{const b=el('button',{type:'button',textContent:s?(registro.sedi.find(x=>x.valore===s)||{nome:s}).nome:'Tutte',onclick:()=>{sedeGiorni=s;disegnaGiorni()}});b.setAttribute('aria-pressed',sedeGiorni===s);return b}));
+  $('sediGiorni').replaceChildren(el('strong',{textContent:'Sede attuativa'}),...['',...sedi.filter(Boolean)].map(s=>{const b=el('button',{type:'button',textContent:s?(registro.sedi.find(x=>x.valore===s)||{nome:s}).nome:'Tutte',onclick:()=>{sedeGiorni=s;disegnaGiorni()}});b.setAttribute('aria-pressed',sedeGiorni===s);return b}));
   $('tPermessi').textContent='Permessi ordinari, su '+L.permessi;$('tMalattia').textContent='Malattia, su '+tot;
   const barra=(v,su,alto,testo,tacca)=>{const i=el('i',{className:alto?'alto':''});i.style.width=Math.min(100,v/su*100)+'%';const u=tacca?el('u'):null;if(u)u.style.left=tacca/su*100+'%';return el('td',{},el('div',{className:'barra'},el('div',{},i,u),el('span',{textContent:testo})))};
   $('righeGiorni').replaceChildren(...tutti.filter(r=>!sedeGiorni||r.sede===sedeGiorni).map(r=>{
@@ -440,6 +477,55 @@ function disegnaGiorni(){
   $('spiegaGiorni').textContent='Malattia: la tacca segna i '+L.retribuita+' giorni retribuiti, oltre non sono pagati. Ore extra: ne servono almeno '+L.minutiRecupero/60+' per un recupero.';
 }
 
+/* ---------- nuovo ragazzo ---------- */
+let creato=null,titoloMesso='';
+const CAMPI={nome:'nNome',cognome:'nCognome',codiceVolontario:'nVolontario',nascita:'nNascita',numero:'nNumero',mail:'nMail',indirizzo:'nIndirizzo',progetto:'nProgetto',titoloProgetto:'nTitolo',sede:'nSede',olp:'nOlp',inizio:'nInizio'};
+const barre=d=>d.split('-').reverse().join('/');
+/** Un anno meno un giorno, come la formula del foglio. */
+function fineDi(v){
+  const [a,m,g]=v.split('-').map(Number);if(!a||a<1900)return '';
+  const d=new Date(Date.UTC(a+1,m-1,Math.min(g,new Date(Date.UTC(a+1,m,0)).getUTCDate())-1));return barre(d.toISOString().slice(0,10));
+}
+function disegnaNuovo(){
+  const s=$('nSede').value,o=$('nOlp').value;
+  $('nSede').replaceChildren(el('option',{value:'',textContent:'Nessuna sede'}),...registro.sedi.filter(x=>x.attiva).map(x=>el('option',{value:x.valore,textContent:x.nome})));
+  $('nOlp').replaceChildren(el('option',{value:'',textContent:'Da assegnare'}),...registro.olp.filter(x=>x.attivo).map(x=>el('option',{value:x.nome,textContent:x.nome})));
+  $('nSede').value=s;$('nOlp').value=o;if($('nSede').selectedIndex<0)$('nSede').value='';if($('nOlp').selectedIndex<0)$('nOlp').value='';
+  $('progetti').replaceChildren(...registro.progetti.map(p=>el('option',{value:p.codice,label:p.titolo})));
+  suaScheda();
+}
+function suaScheda(){
+  const v=k=>$(CAMPI[k]).value.trim(),sede=registro.sedi.find(x=>x.valore===v('sede')),L=registro.limiti;
+  $('nCodiceSede').textContent=!sede?'–':sede.codice||'Non inserito';$('nFine').textContent=fineDi(v('inizio'))||'–';
+  const giorni=n=>n+' giorni',dl=(...r)=>el('dl',{},...r.flatMap(([k,t,c])=>[el('dt',{textContent:k}),el('dd',{},t||'–',c?el('small',{textContent:c}):null)]));
+  if(creato){$('suaScheda').replaceChildren(el('h2',{textContent:'Aggiunto'}),el('h3',{textContent:creato.nome}),
+    el('div',{className:'chiave'},'Codice personale per l\'app',el('b',{textContent:creato.codice}),el('p',{textContent:'Dallo solo a lui: funziona su un solo telefono. Lo ritrovi nella sua scheda.'})),
+    el('button',{type:'button',className:'vuoto',textContent:'Apri la sua scheda',onclick:()=>{ragazzo={ragazzo:{nome:creato.nome}};mese=null;$('vistaMese').hidden=true;$('vistaScheda').hidden=false;$('scheda').hidden=true;vai('ragazzo')}}));return}
+  $('suaScheda').replaceChildren(el('h2',{textContent:'La sua scheda'}),el('div',{},el('h3',{textContent:(v('nome')+' '+v('cognome')).trim()||'Nome e cognome'}),el('p',{textContent:'Codice volontario '+(v('codiceVolontario')||'–')})),
+    dl(['Progetto',v('titoloProgetto'),v('progetto')],['Sede attuativa',sede?sede.nome:'Nessuna sede',sede&&sede.codice],['OLP',v('olp')||'Da assegnare'],['Telefono',v('numero')],['Mail',v('mail')],['Nascita',v('nascita')&&barre(v('nascita'))],['Indirizzo',v('indirizzo')]),
+    el('div',{className:'chiave'},'Codice personale per l\'app',el('p',{textContent:'Si crea da solo quando aggiungi il ragazzo.'})),
+    dl(['Permessi ordinari',giorni(L.permessi)],['Malattia retribuita',giorni(L.retribuita)],['Malattia non retribuita',giorni(L.nonRetribuita)]));
+}
+$('formNuovo').oninput=e=>{
+  if(!registro)return;creato=null;
+  if(e.target===$('nProgetto')){
+    // codice già usato: il titolo si riempie da solo, senza coprire quello scritto a mano
+    const p=registro.progetti.find(x=>x.codice.toLowerCase()===$('nProgetto').value.trim().toLowerCase()),t=$('nTitolo');
+    if(!t.value.trim()||t.value===titoloMesso){titoloMesso=p?p.titolo:'';t.value=titoloMesso}
+  }
+  suaScheda();
+};
+$('formNuovo').onsubmit=async e=>{
+  e.preventDefault();if(!registro||$('nSalva').disabled)return;
+  const manca=[['nNome','Inserisci il nome.'],['nCognome','Inserisci il cognome.'],['nInizio','Inserisci il primo giorno di servizio.']].find(x=>!$(x[0]).value.trim());
+  if(manca){avviso(manca[1]);$(manca[0]).focus();scrollTo(0,0);return}
+  const dati=Object.fromEntries(Object.entries(CAMPI).map(([k,id])=>[k,$(id).value.trim()]));
+  const campi=[...$('formNuovo').elements];campi.forEach(x=>x.disabled=true);avviso('Salvo nel foglio…',true);
+  const x=await prendi('nuovo',{ragazzo:dati});campi.forEach(x=>x.disabled=false);scrollTo(0,0);
+  if(!x)return;
+  registro=x;creato=x.creato;titoloMesso='';$('formNuovo').reset();disegnaNuovo();avviso(creato.nome+' è nel foglio. Ora dagli il suo codice personale.',true);
+};
+
 /* ---------- pagina Oggi ---------- */
 const durata=m=>{const o=Math.floor(m/60),r=m%60;return [o?o+(o===1?' ora':' ore'):'',r||!o?r+(r===1?' minuto':' minuti'):''].filter(Boolean).join(' e ')};
 const min=h=>{const p=h.split(':').map(Number);return p[0]*60+p[1]};
@@ -453,14 +539,14 @@ function disegna(){
   $('riquadri').replaceChildren(...[['s','In servizio ora','#1d8147','#fff'],['u','Già usciti','#c62f3a','#fff'],['a','Assenti','#e08a00','#1b2333'],['n','Senza timbratura','#fff','#0b3d91']].map(([k,t,bg,fg])=>{
     const b=el('button',{type:'button',onclick:()=>{gruppo=gruppo===k?null:k;disegna()}},el('b',{textContent:dati.ragazzi.filter(r=>gruppoDi(r)===k).length}),t);
     b.style.cssText=`background:${bg};color:${fg};border-color:${k==='n'?'#1658c9':bg}`;b.setAttribute('aria-pressed',gruppo===k);return b}));
-  const sediDi=r=>r.turni.length?r.turni.map(t=>t.sede):[r.sede];
+  const sediDi=r=>r.turni.map(t=>t.sede); // chi non ha timbrato non ha una sede operativa
   const sedi=[...new Set(dati.ragazzi.flatMap(sediDi))].sort();
   if(sede&&!sedi.includes(sede))sede='';
   $('sedi').replaceChildren(...['',...sedi].map(s=>{const b=el('button',{type:'button',textContent:s||'Tutte',onclick:()=>{sede=s;disegna()}});b.setAttribute('aria-pressed',sede===s);return b}));
   const righe=[];
   for(const r of dati.ragazzi){
     if(gruppo&&gruppoDi(r)!==gruppo)continue;
-    if(!r.turni.length){if(!sede||r.sede===sede)righe.push(riga(r,null))}
+    if(!r.turni.length){if(!sede)righe.push(riga(r,null))}
     else r.turni.forEach(t=>{if(!sede||t.sede===sede)righe.push(riga(r,t))});
   }
   $('righe').replaceChildren(...(righe.length?righe:[el('tr',{},el('td',{colSpan:6,textContent:'Nessun ragazzo in questo elenco.'}))]));
@@ -478,7 +564,7 @@ function riga(r,t){
   const nome=el('th',{textContent:r.nome});nome.scope='row';
   let b=null;
   if(!r.assenza){b=el('button',{type:'button',className:'bianco',textContent:t?'Modifica':'Inserisci',onclick:()=>correggi(r,t)});b.setAttribute('aria-label',(t?'Modifica gli orari di ':'Inserisci gli orari di ')+r.nome)}
-  return el('tr',{},nome,el('td',{className:'s',textContent:t?t.sede:r.sede}),el('td',{textContent:t?t.entrata:'–'}),el('td',{textContent:t&&t.uscita||'–'}),
+  return el('tr',{},nome,el('td',{className:'s',textContent:t?t.sede:'–'}),el('td',{textContent:t?t.entrata:'–'}),el('td',{textContent:t&&t.uscita||'–'}),
     el('td',{},s,t&&t.prima?el('span',{className:'prima',textContent:'Corretto, prima '+t.prima}):null),el('td',{className:'dx'},b));
 }
 function scheda(a){
